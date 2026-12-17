@@ -1,0 +1,10 @@
+# Constant net force and constant mass in one dimension.
+symbol mass = kg
+symbol force = N
+symbol acceleration = m / s / s
+symbol duration = s
+symbol initial = m / s
+symbol final = m / s
+assume force == mass * acceleration
+assume final == initial + acceleration * duration
+prove force * duration == mass * final - mass * initial

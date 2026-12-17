@@ -27,6 +27,7 @@ pub fn translate(source: &str) -> Result<String, String> {
     let mut vars = symbols("1");
     let mut binders = String::new();
     let mut definitions = String::new();
+    let mut premises = String::new();
     let mut goal = None;
     for (i, line) in source.trim_start_matches('\u{feff}').lines().enumerate() {
         let words: Vec<_> = line.split('#').next().unwrap().split_whitespace().collect();
@@ -63,7 +64,7 @@ pub fn translate(source: &str) -> Result<String, String> {
                 };
                 vars.insert(name.to_string(), (dim, id));
             }
-            ["prove", rest @ ..] => {
+            [keyword @ ("assume" | "prove"), rest @ ..] => {
                 let split = rest
                     .iter()
                     .position(|&s| s == "==")
@@ -77,18 +78,23 @@ pub fn translate(source: &str) -> Result<String, String> {
                         format_dim(b)
                     )));
                 }
-                goal = Some(format!("({left} : Int) = ({right} : Int)"))
+                let equality = format!("({left} : Int) = ({right} : Int)");
+                if *keyword == "assume" {
+                    premises.push_str(&format!("  {equality} ->\n"));
+                } else {
+                    goal = Some(equality);
+                }
             }
             _ => {
                 return Err(error(
-                    "expected a fresh symbol, let binding or prove statement".into(),
+                    "expected a fresh symbol, let binding, assumption or prove statement".into(),
                 ));
             }
         }
     }
     let goal = goal.ok_or("missing prove statement")?;
     Ok(format!(
-        "import Std\n\ntheorem physical_identity{binders} :\n{definitions}  {goal} := by\n  grind\n"
+        "import Std\n\ntheorem physical_identity{binders} :\n{definitions}{premises}  {goal} := by\n  grind\n"
     ))
 }
 
@@ -130,6 +136,13 @@ mod tests {
         ] {
             assert!(translate(s).is_err(), "{s}")
         }
+    }
+    #[test]
+    fn assumptions_are_checked_and_preserved() {
+        let code = translate(include_str!("../examples/impulse.phy")).unwrap();
+        assert_eq!(code.matches("->").count(), 2);
+        assert!(translate("assume m == s\nprove m == m").is_err());
+        assert!(translate("assume m == m").is_err());
     }
     #[test]
     fn symbolic_work() {

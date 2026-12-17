@@ -23,4 +23,5 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - run: |
           cargo run --locked -- prove examples/work.phy
+          cargo run --locked -- prove examples/impulse.phy
           if cargo run --locked -- prove examples/false.phy; then exit 1; fi

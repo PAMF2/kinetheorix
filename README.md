@@ -12,7 +12,11 @@
 
 </div>
 
-Kinetheorix is an experimental compiler for scalar physics calculations. It checks all seven SI base dimensions and emits standalone Rust with no third-party dependencies.
+**Can a compiler catch a missing factor of two in kinetic energy?** Units alone can't. Kinetheorix checks SI dimensions in Rust and translates symbolic claims into Lean 4 theorems. You can inspect the theorem before asking Lean to prove it.
+
+[Try the work-energy proof](examples/work.phy) | [Inspect the impulse assumptions](examples/impulse.phy) | [See a claim that fails](examples/false.phy)
+
+For numerical calculations, the compiler emits standalone Rust with no third-party dependencies.
 
 ```text
 let voltage = 12 * V
@@ -68,7 +72,19 @@ cargo run -- prove examples/false.phy  # expected to exit with an error
 
 The compiler checks dimensions, translates magnitudes to universally quantified Lean integers and invokes `grind`. Lean checks the generated theorem. The translation and dimensional checker are trusted Rust code. A failed tactic leaves the claim unverified.
 
-The proof fragment admits `symbol` declarations with unit products or quotients, immutable `let` bindings and one final `prove lhs == rhs`. Expressions support nonnegative integer literals up to u64, addition, subtraction and multiplication. This proves a polynomial identity over integers under the stated definitions. It does not verify floating-point execution, derive the kinematic equations or establish that a model describes nature.
+### From assumptions to impulse
+
+For constant mass and constant net force in one dimension, [impulse.phy](examples/impulse.phy) declares six quantities and ends with these lines.
+
+```text
+assume force == mass * acceleration
+assume final == initial + acceleration * duration
+prove force * duration == mass * final - mass * initial
+```
+
+Run `cargo run -- prove examples/impulse.phy`. Each assumption becomes a premise of the generated theorem. Remove the second assumption and the velocity change is unconstrained. Lean can no longer establish the conclusion. Inconsistent premises can make any conclusion provable, so inspect the model as well as the proof.
+
+The proof fragment admits `symbol` declarations with unit products or quotients, immutable `let` bindings, optional equality assumptions and one final `prove lhs == rhs`. Expressions support nonnegative integer literals up to u64, addition, subtraction and multiplication. This proves a polynomial identity over integers under the stated definitions. It does not verify floating-point execution, derive the kinematic equations or establish that a model describes nature.
 
 ## What can a compiler catch?
 
@@ -166,7 +182,7 @@ The compiler tracks integer exponents in the order [kg, m, s, A, K, mol, cd]. Pr
 ## Research roadmap
 
 - Introduce a typed expression tree shared by all backends.
-- Extend the Lean backend to rational and real quantities with explicit hypotheses.
+- Extend the Lean backend to rational and real quantities and support inequalities.
 - Add time evolution and test integrators against analytic solutions.
 - Track observations and uncertainties separately from predictions. Evaluate agent-proposed hypotheses on held-out data.
 
