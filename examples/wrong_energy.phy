@@ -1,0 +1,8 @@
+# Deliberately wrong: kinetic term is twice its correct value.
+symbol gravity = m / s / s
+symbol mass = kg
+state height = m
+state speed = m / s
+rate height = speed
+rate speed = -1 * gravity
+conserve mass * speed * speed + mass * gravity * height

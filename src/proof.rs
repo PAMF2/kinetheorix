@@ -24,6 +24,15 @@ fn polynomial(words: &[&str], vars: &Symbols) -> Result<Quantity, String> {
 }
 
 pub fn translate(source: &str) -> Result<String, String> {
+    let source = source.trim_start_matches('\u{feff}');
+    if source.lines().any(|line| {
+        matches!(
+            line.split_whitespace().next(),
+            Some("state" | "conserve" | "rate")
+        )
+    }) {
+        return crate::dynamics::translate(source);
+    }
     let mut vars = symbols("1");
     let mut binders = String::new();
     let mut definitions = String::new();
@@ -99,7 +108,14 @@ pub fn translate(source: &str) -> Result<String, String> {
 }
 
 pub fn verify(theorem: &str) -> Result<(), String> {
-    let mut child = Command::new("lean")
+    let mut cmd = if theorem.starts_with("import Mathlib") {
+        let mut lake = Command::new("lake");
+        lake.args(["env", "lean"]);
+        lake
+    } else {
+        Command::new("lean")
+    };
+    let mut child = cmd
         .arg("--stdin")
         .stdin(Stdio::piped())
         .spawn()

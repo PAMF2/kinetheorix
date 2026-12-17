@@ -25,3 +25,9 @@ jobs:
           cargo run --locked -- prove examples/work.phy
           cargo run --locked -- prove examples/impulse.phy
           if cargo run --locked -- prove examples/false.phy; then exit 1; fi
+      - name: Check real-valued conservation laws
+        run: |
+          lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring
+          cargo run --locked -- prove examples/oscillator.phy
+          cargo run --locked -- prove examples/gravity_energy.phy
+          if cargo run --locked -- prove examples/wrong_energy.phy; then exit 1; fi

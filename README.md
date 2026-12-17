@@ -14,7 +14,7 @@
 
 **Can a compiler catch a missing factor of two in kinetic energy?** Units alone can't. Kinetheorix checks SI dimensions in Rust and translates symbolic claims into Lean 4 theorems. You can inspect the theorem before asking Lean to prove it.
 
-[Try the work-energy proof](examples/work.phy) | [Inspect the impulse assumptions](examples/impulse.phy) | [See a claim that fails](examples/false.phy)
+[Prove energy conservation](#conservation-laws-over-the-reals) | [Try the work-energy proof](examples/work.phy) | [Inspect the impulse assumptions](examples/impulse.phy) | [See a claim that fails](examples/false.phy)
 
 For numerical calculations, the compiler emits standalone Rust with no third-party dependencies.
 
@@ -46,6 +46,37 @@ Each link opens a complete program. The [integration tests](tests/cli.rs) compil
 | Photometry | [On-axis illuminance](examples/light.phy) | 25 lx |
 | Calorimetry | [Sensible heat](examples/heat.phy) | 41,840 J |
 
+## Conservation laws over the reals
+
+[Free fall](examples/gravity_energy.phy) gives a small example. Height increases upwards and the signed velocity decreases at a constant rate.
+
+```text
+symbol gravity = m / s / s
+symbol mass = kg
+state height = m
+state speed = m / s
+rate height = speed
+rate speed = -1 * gravity
+conserve mass * speed * speed / 2 + mass * gravity * height
+```
+
+For **any two real times** a and b, the generated theorem states that E(a) = E(b). Each state is an arbitrary function from real time to a real magnitude. Each rate becomes a hypothesis about its derivative at every time. Mass and gravity are constant parameters. No trajectory is sampled.
+
+The compiler builds a derivative proof from Mathlib's sum, product and constant division rules. Lean normalizes the resulting expression to zero with `ring`, then applies `is_const_of_deriv_eq_zero`. Run the following from the repository root with Git, Rust and [Elan](https://github.com/leanprover/elan) on PATH. The first run downloads the pinned Mathlib dependencies.
+
+```sh
+lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring
+cargo run -- lean examples/gravity_energy.phy
+cargo run -- prove examples/gravity_energy.phy
+cargo run -- prove examples/oscillator.phy
+cargo run -- prove examples/wrong_energy.phy  # expected failure
+```
+
+[Remove the factor of 1/2](examples/wrong_energy.phy) and the derivative becomes −mgv, which need not vanish. [The harmonic oscillator](examples/oscillator.phy) uses the same compiler to prove conservation of energy per unit mass.
+
+The dynamics fragment accepts signed integer coefficients, addition, subtraction, multiplication and division by positive integer literals. Declare exactly one rate per state and finish with a single `conserve` expression. A proof is conditional on the differential equations. It establishes neither existence of solutions nor experimental validity. The Rust translator and dimensional checks remain trusted.
+
+
 ## Symbolic proofs with Lean 4
 
 The numerical compiler can tell us that work and energy have the same dimensions. Can we also check the factor of two in the work-energy relation?
@@ -62,7 +93,7 @@ let twiceDistance = acceleration * time * time
 prove force * twiceDistance == mass * speed * speed
 ```
 
-Install [Elan](https://github.com/leanprover/elan) and run from the repository root. The toolchain file selects Lean 4.24.0. No Mathlib download is needed.
+Install [Elan](https://github.com/leanprover/elan) and run from the repository root. The toolchain file selects Lean 4.24.0. The integer examples below run without Mathlib.
 
 ```sh
 cargo run -- lean examples/work.phy    # inspect the generated theorem
@@ -84,7 +115,7 @@ prove force * duration == mass * final - mass * initial
 
 Run `cargo run -- prove examples/impulse.phy`. Each assumption becomes a premise of the generated theorem. Remove the second assumption and the velocity change is unconstrained. Lean can no longer establish the conclusion. Inconsistent premises can make any conclusion provable, so inspect the model as well as the proof.
 
-The proof fragment admits `symbol` declarations with unit products or quotients, immutable `let` bindings, optional equality assumptions and one final `prove lhs == rhs`. Expressions support nonnegative integer literals up to u64, addition, subtraction and multiplication. This proves a polynomial identity over integers under the stated definitions. It does not verify floating-point execution, derive the kinematic equations or establish that a model describes nature.
+The integer fragment admits `symbol` declarations with unit products or quotients, immutable `let` bindings, optional equality assumptions and one final `prove lhs == rhs`. Expressions support nonnegative integer literals up to u64, addition, subtraction and multiplication. This proves a polynomial identity over integers under the stated definitions. It does not verify floating-point execution, derive the kinematic equations or establish that a model describes nature.
 
 ## What can a compiler catch?
 
@@ -124,7 +155,7 @@ The compiler exits before emitting any Rust.
 line 3: incompatible dimensions m and s
 ```
 
-There is a more interesting mistake the dimensional checker **cannot** catch. Delete the division by two from the kinetic energy equation. The answer doubles, and the dimensions still check out. Establishing the correct factor requires reasoning from the physical model. That gap motivates the longer-term work on formal proofs.
+There is a more interesting mistake the dimensional checker **cannot** catch. Delete the division by two from the kinetic energy equation. The answer doubles, and the dimensions still check out. Establishing the correct factor requires reasoning from the physical model. The real-valued conservation example above checks this factor using the equations of motion.
 
 ## Try it
 
@@ -182,7 +213,7 @@ The compiler tracks integer exponents in the order [kg, m, s, A, K, mol, cd]. Pr
 ## Research roadmap
 
 - Introduce a typed expression tree shared by all backends.
-- Extend the Lean backend to rational and real quantities and support inequalities.
+- Support inequalities and conservation laws on bounded time intervals.
 - Add time evolution and test integrators against analytic solutions.
 - Track observations and uncertainties separately from predictions. Evaluate agent-proposed hypotheses on held-out data.
 

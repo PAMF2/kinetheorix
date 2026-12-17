@@ -68,6 +68,7 @@ fn expr(words: &[&str], vars: &Symbols) -> Result<Quantity, String> {
     Ok(value)
 }
 
+mod dynamics;
 mod proof;
 fn symbols(one: &str) -> Symbols {
     let mut vars = Symbols::new();

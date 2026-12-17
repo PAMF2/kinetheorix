@@ -1,0 +1,7 @@
+# Unit-mass oscillator. omega is angular frequency.
+symbol omega = Hz
+state position = m
+state velocity = m / s
+rate position = velocity
+rate velocity = -1 * omega * omega * position
+conserve velocity * velocity / 2 + omega * omega * position * position / 2
