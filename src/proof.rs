@@ -25,6 +25,12 @@ fn polynomial(words: &[&str], vars: &Symbols) -> Result<Quantity, String> {
 
 pub fn translate(source: &str) -> Result<String, String> {
     let source = source.trim_start_matches('\u{feff}');
+    if source
+        .lines()
+        .any(|l| l.split_whitespace().next() == Some("vector2"))
+    {
+        return crate::dynamics::translate(&crate::vectors::lower(source)?);
+    }
     if source.lines().any(|line| {
         matches!(
             line.split_whitespace().next(),
@@ -33,6 +39,8 @@ pub fn translate(source: &str) -> Result<String, String> {
     }) {
         return crate::dynamics::translate(source);
     }
+    let mut domain = "Int";
+    let mut imports = "Std";
     let mut vars = symbols("1");
     let mut binders = String::new();
     let mut definitions = String::new();
@@ -48,6 +56,15 @@ pub fn translate(source: &str) -> Result<String, String> {
             return Err(error("prove must be the last statement".into()));
         }
         match words.as_slice() {
+            ["real"]
+                if domain == "Int"
+                    && binders.is_empty()
+                    && definitions.is_empty()
+                    && premises.is_empty() =>
+            {
+                domain = "Real";
+                imports = "Mathlib.Analysis.Calculus.MeanValue";
+            }
             [kind, name, "=", rhs @ ..]
                 if matches!(*kind, "symbol" | "let") && valid_name(name, &vars) =>
             {
@@ -64,11 +81,11 @@ pub fn translate(source: &str) -> Result<String, String> {
                     {
                         return Err(error("expected a product or quotient of SI units".into()));
                     }
-                    binders.push_str(&format!(" ({id} : Int)"));
+                    binders.push_str(&format!(" ({id} : {domain})"));
                     expr(rhs, &vars).map_err(error)?.0
                 } else {
                     let (d, code) = polynomial(rhs, &vars).map_err(error)?;
-                    definitions.push_str(&format!("  let {id} : Int := {code}\n"));
+                    definitions.push_str(&format!("  let {id} : {domain} := {code}\n"));
                     d
                 };
                 vars.insert(name.to_string(), (dim, id));
@@ -87,7 +104,7 @@ pub fn translate(source: &str) -> Result<String, String> {
                         format_dim(b)
                     )));
                 }
-                let equality = format!("({left} : Int) = ({right} : Int)");
+                let equality = format!("({left} : {domain}) = ({right} : {domain})");
                 if *keyword == "assume" {
                     premises.push_str(&format!("  {equality} ->\n"));
                 } else {
@@ -103,7 +120,7 @@ pub fn translate(source: &str) -> Result<String, String> {
     }
     let goal = goal.ok_or("missing prove statement")?;
     Ok(format!(
-        "import Std\n\ntheorem physical_identity{binders} :\n{definitions}{premises}  {goal} := by\n  grind\n"
+        "import {imports}\n\ntheorem physical_identity{binders} :\n{definitions}{premises}  {goal} := by\n  grind\n\n#print axioms physical_identity\n"
     ))
 }
 

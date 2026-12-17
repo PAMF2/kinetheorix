@@ -1,0 +1,7 @@
+# Specific angular momentum in a planar isotropic oscillator.
+symbol omega = Hz
+vector2 position = m
+vector2 velocity = m / s
+rate position = velocity.x , velocity.y
+rate velocity = -1 * omega * omega * position.x , -1 * omega * omega * position.y
+conserve det position velocity

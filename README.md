@@ -77,6 +77,28 @@ cargo run -- prove examples/wrong_energy.phy  # expected failure
 The dynamics fragment accepts signed integer coefficients, addition, subtraction, multiplication and division by positive integer literals. Declare exactly one rate per state and finish with a single `conserve` expression. A proof is conditional on the differential equations. It establishes neither existence of solutions nor experimental validity. The Rust translator and dimensional checks remain trusted.
 
 
+## Three more proofs to try
+
+After the Mathlib setup above, run `cargo run -- prove examples/angular.phy` or substitute any file below. Use `lean` in place of `prove` to inspect the generated theorem.
+
+| Model | Hypotheses | What Lean checks |
+| --- | --- | --- |
+| [Planar oscillator](examples/angular.phy) | Acceleration is −ω² times position | Specific angular momentum x vᵧ − y vₓ is constant |
+| [Complex amplitude](examples/quantum.phy) | A single amplitude obeys i dψ/dt = ωψ for real constant ω | The squared modulus stays constant. Normalization at one instant is preserved |
+| [Lorentz transformation](examples/boost.phy) | The two real coefficients satisfy ch² − sh² = 1 | The transformation preserves (ct)² − x² in 1+1 dimensions |
+
+```text
+symbol omega = Hz
+vector2 psi = 1
+rate psi = omega * psi.y , -1 * omega * psi.x
+conserve dot psi psi
+```
+
+Here `psi.x` and `psi.y` represent the real and imaginary parts. The compiler expands a `vector2` into two real functions with matching dimensions. Give both rates on one line, with spaces around the comma. A final `conserve dot a b` uses the Euclidean dot product, while `conserve det a b` uses the signed 2D determinant. Both are scalar claims.
+
+For algebraic proofs, put `real` on the first non-comment line to use Mathlib's real numbers. Without it, algebraic symbols range over integers. The `real` mode uses the same polynomial syntax. Neither mode proves the input assumptions.
+
+
 ## Symbolic proofs with Lean 4
 
 The numerical compiler can tell us that work and energy have the same dimensions. Can we also check the factor of two in the work-energy relation?
@@ -204,7 +226,7 @@ One statement per line. Separate tokens with spaces. Start comments with #. Name
 
 Multiplication and division precede addition and subtraction, with left associativity. Use intermediate names for grouping.
 
-Parentheses, unit conversions and vectors are outside v0.1.
+Numerical programs currently use scalars. The dynamics proof backend also supports planar vectors. Parentheses and automatic unit conversions are outside v0.1.
 
 ## How it works
 
@@ -217,7 +239,7 @@ The compiler tracks integer exponents in the order [kg, m, s, A, K, mol, cd]. Pr
 - Add time evolution and test integrators against analytic solutions.
 - Track observations and uncertainties separately from predictions. Evaluate agent-proposed hypotheses on held-out data.
 
-Only dimensional checking and numerical code generation are implemented. Matching dimensions alone cannot establish a physical law.
+The numerical backend generates Rust. The symbolic and dynamics backends generate Lean proofs. Neither checks a model against observations.
 
 ## License
 

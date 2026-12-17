@@ -70,6 +70,7 @@ fn expr(words: &[&str], vars: &Symbols) -> Result<Quantity, String> {
 
 mod dynamics;
 mod proof;
+mod vectors;
 fn symbols(one: &str) -> Symbols {
     let mut vars = Symbols::new();
     for (i, name) in BASE.iter().enumerate() {

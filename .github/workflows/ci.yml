@@ -28,6 +28,10 @@ jobs:
       - name: Check real-valued conservation laws
         run: |
           lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring
-          cargo run --locked -- prove examples/oscillator.phy
-          cargo run --locked -- prove examples/gravity_energy.phy
-          if cargo run --locked -- prove examples/wrong_energy.phy; then exit 1; fi
+          for model in oscillator gravity_energy angular quantum boost; do
+            cargo run --locked -- prove "examples/$model.phy" | tee "$model.log"
+            grep -F 'Verified by Lean 4' "$model.log"
+            if grep -F 'sorryAx' "$model.log"; then exit 1; fi
+          done
+          if cargo run --locked -- prove examples/wrong_energy.phy > negative.log 2>&1; then exit 1; fi
+          grep -F 'unsolved goals' negative.log

@@ -1,0 +1,6 @@
+# One complex amplitude satisfying i d(psi)/dt = omega psi.
+# x and y denote the real and imaginary components.
+symbol omega = Hz
+vector2 psi = 1
+rate psi = omega * psi.y , -1 * omega * psi.x
+conserve dot psi psi

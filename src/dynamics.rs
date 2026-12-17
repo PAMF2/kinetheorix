@@ -140,8 +140,7 @@ theorem conserved{params}
   have hz : forall t : Real, HasDerivAt (fun t : Real => {value}) 0 t := by
     intro t
     convert {proof} using 1
-    all_goals try simp only [Pi.mul_apply]
-    all_goals ring
+    all_goals first | ring1 | (simp only [Pi.mul_apply]; ring)
   exact is_const_of_deriv_eq_zero (fun t => (hz t).differentiableAt) (fun t => (hz t).deriv) a b
 
 #print axioms conserved

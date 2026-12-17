@@ -1,0 +1,10 @@
+# Boost in 1+1 dimensions. ct and x both have units of length.
+real
+symbol ct = m
+symbol x = m
+symbol ch = 1
+symbol sh = 1
+assume ch * ch - sh * sh == 1
+let ctNext = ch * ct - sh * x
+let xNext = ch * x - sh * ct
+prove ctNext * ctNext - xNext * xNext == ct * ct - x * x
