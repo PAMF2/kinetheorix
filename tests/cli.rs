@@ -28,7 +28,7 @@ fn fall_compiles_to_a_working_native_program() {
     let run = Command::new(&binary).output().unwrap();
     std::fs::remove_file(&binary).unwrap();
     std::fs::remove_file(&source).unwrap();
-    std::fs::remove_dir(dir).unwrap();
+    std::fs::remove_dir_all(dir).unwrap();
     assert!(run.status.success());
     assert_eq!(
         String::from_utf8(run.stdout)
