@@ -139,7 +139,9 @@ theorem conserved{params}
     (fun t : Real => {value}) a = (fun t : Real => {value}) b := by
   have hz : forall t : Real, HasDerivAt (fun t : Real => {value}) 0 t := by
     intro t
-    convert {proof} using 1 <;> ring
+    convert {proof} using 1
+    all_goals try simp only [Pi.mul_apply]
+    all_goals ring
   exact is_const_of_deriv_eq_zero (fun t => (hz t).differentiableAt) (fun t => (hz t).deriv) a b
 
 #print axioms conserved
