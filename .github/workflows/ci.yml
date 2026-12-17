@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  compiler:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo fmt --check
+      - run: cargo test --locked
+      - run: cargo build --release --locked
+      - run: |
+          target/release/kinetheorix emit examples/fall.phy > target/fall.rs
+          rustc target/fall.rs -o target/fall
+          target/fall | grep -F 'force = 19.62 kg m s^-2'
+

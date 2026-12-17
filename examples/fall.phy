@@ -1,0 +1,9 @@
+let mass = 2 * kg
+let gravity = 9.81 * m / s / s
+let time = 3 * s
+let speed = gravity * time
+let force = mass * gravity
+let energy = mass * speed * speed / 2
+print speed
+print force
+print energy
