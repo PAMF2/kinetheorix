@@ -1,9 +1,9 @@
 use std::{collections::HashMap, env, fs, process::ExitCode};
 
 type Dim = [i32; 3];
-type Symbols = HashMap<String, (Dim, String)>;
+type Symbols = HashMap<String, Quantity>;
 
-fn atom(s: &str, vars: &Symbols) -> Result<(Dim, String), String> {
+fn atom(s: &str, vars: &Symbols) -> Result<Quantity, String> {
     if let Some(v) = vars.get(s) {
         return Ok(v.clone());
     }
@@ -13,50 +13,56 @@ fn atom(s: &str, vars: &Symbols) -> Result<(Dim, String), String> {
     }
 }
 
-fn expr(tokens: &[&str], vars: &Symbols) -> Result<(Dim, String), String> {
-    let mut stack: Vec<(Dim, String)> = vec![];
-    let mut ops = vec![];
-    for (i, &word) in tokens.iter().enumerate() {
-        if i % 2 == 0 {
-            stack.push(atom(word, vars)?);
-            continue;
+type Quantity = (Dim, String);
+
+fn combine(
+    (mut dim, left): Quantity,
+    op: &str,
+    (rhs, right): Quantity,
+) -> Result<Quantity, String> {
+    match op {
+        "+" | "-" if dim != rhs => {
+            return Err(format!(
+                "incompatible dimensions {dim:?} and {rhs:?} [kg,m,s]"
+            ));
         }
-        if !matches!(word, "+" | "-" | "*" | "/") {
-            return Err(format!("expected operator, found {word}"));
-        }
-        ops.push(word);
-    }
-    if tokens.len() % 2 == 0 {
-        return Err("expected a quantity".into());
-    }
-    for group in [["*", "/"], ["+", "-"]] {
-        let mut i = 0;
-        while i < ops.len() {
-            if !group.contains(&ops[i]) {
-                i += 1;
-                continue;
-            }
-            let op = ops.remove(i);
-            let (b, y) = stack.remove(i + 1);
-            let (a, x) = &mut stack[i];
-            if matches!(op, "+" | "-") {
-                if *a != b {
-                    return Err(format!("incompatible dimensions {a:?} and {b:?} [kg,m,s]"));
+        "+" | "-" => {}
+        "*" | "/" => {
+            for (u, v) in dim.iter_mut().zip(rhs) {
+                *u = if op == "*" {
+                    u.checked_add(v)
+                } else {
+                    u.checked_sub(v)
                 }
-            } else {
-                for (u, v) in a.iter_mut().zip(b) {
-                    *u = if op == "*" {
-                        u.checked_add(v)
-                    } else {
-                        u.checked_sub(v)
-                    }
-                    .ok_or("dimension overflow")?;
-                }
+                .ok_or("dimension overflow")?;
             }
-            *x = format!("({x} {op} {y})");
         }
+        _ => return Err(format!("expected operator, found {op}")),
     }
-    Ok(stack.remove(0))
+    Ok((dim, format!("({left} {op} {right})")))
+}
+
+// Parse products before sums. Each precedence level folds left to right.
+fn product(tokens: &mut std::slice::Iter<'_, &str>, vars: &Symbols) -> Result<Quantity, String> {
+    let mut value = atom(tokens.next().ok_or("expected a quantity")?, vars)?;
+    while let Some(&op) = tokens.as_slice().first() {
+        if matches!(op, "+" | "-") {
+            break;
+        }
+        tokens.next();
+        let operand = tokens.next().ok_or("expected a quantity")?;
+        value = combine(value, op, atom(operand, vars)?)?;
+    }
+    Ok(value)
+}
+
+fn expr(words: &[&str], vars: &Symbols) -> Result<Quantity, String> {
+    let mut tokens = words.iter();
+    let mut value = product(&mut tokens, vars)?;
+    while let Some(&op) = tokens.next() {
+        value = combine(value, op, product(&mut tokens, vars)?)?;
+    }
+    Ok(value)
 }
 
 fn compile(source: &str) -> Result<String, String> {

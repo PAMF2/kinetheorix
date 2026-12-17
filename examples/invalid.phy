@@ -1,0 +1,3 @@
+let distance = 10 * m
+let duration = 2 * s
+let impossible = distance + duration
