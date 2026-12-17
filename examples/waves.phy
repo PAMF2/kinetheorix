@@ -1,0 +1,5 @@
+# Assume a constant sound speed
+let speed = 343 * m / s
+let frequency = 500 * Hz
+let wavelength = speed / frequency
+print wavelength

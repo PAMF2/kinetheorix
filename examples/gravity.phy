@@ -1,0 +1,6 @@
+# Spherical Earth, ignoring rotation
+let G = 6.67430e-11 * m * m * m / kg / s / s
+let mass = 5.972e24 * kg
+let radius = 6371000 * m
+let acceleration = G * mass / radius / radius
+print acceleration

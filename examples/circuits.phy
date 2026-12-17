@@ -1,0 +1,6 @@
+# Ideal 12 V supply across a 3 ohm resistor
+let voltage = 12 * V
+let resistance = 3 * ohm
+let current = voltage / resistance
+let power = voltage * current
+print power

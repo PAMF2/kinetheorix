@@ -1,0 +1,5 @@
+# Point source normal to the receiving surface, solid angle dimensionless
+let intensity = 100 * cd
+let distance = 2 * m
+let illuminance = intensity / distance / distance
+print illuminance

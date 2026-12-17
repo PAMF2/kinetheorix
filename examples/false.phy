@@ -1,0 +1,3 @@
+symbol mass = kg
+symbol speed = m / s
+prove mass * speed * speed == 2 * mass * speed * speed

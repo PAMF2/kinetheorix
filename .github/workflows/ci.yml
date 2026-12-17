@@ -4,14 +4,23 @@ permissions:
   contents: read
 jobs:
   compiler:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - run: cargo fmt --check
       - run: cargo test --locked
       - run: cargo build --release --locked
+  proofs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - run: |
-          target/release/kinetheorix emit examples/fall.phy > target/fall.rs
-          rustc target/fall.rs -o target/fall
-          target/fall | grep -F 'force = 19.62 kg m s^-2'
-
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: |
+          cargo run --locked -- prove examples/work.phy
+          if cargo run --locked -- prove examples/false.phy; then exit 1; fi

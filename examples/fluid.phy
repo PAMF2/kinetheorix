@@ -1,0 +1,6 @@
+# Static water, uniform density and gravity
+let density = 1000 * kg / m / m / m
+let depth = 10 * m
+let gravity = 9.81 * m / s / s
+let pressure = density * gravity * depth
+print pressure

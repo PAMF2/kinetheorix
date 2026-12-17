@@ -1,0 +1,9 @@
+# Constant acceleration from rest in one dimension.
+# Use twice the displacement to keep the identity polynomial.
+symbol mass = kg
+symbol acceleration = m / s / s
+symbol time = s
+let speed = acceleration * time
+let force = mass * acceleration
+let twiceDistance = acceleration * time * time
+prove force * twiceDistance == mass * speed * speed

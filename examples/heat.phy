@@ -1,0 +1,6 @@
+# Constant specific heat without a phase change
+let mass = 2 * kg
+let capacity = 4184 * J / kg / K
+let change = 5 * K
+let heat = mass * capacity * change
+print heat

@@ -1,0 +1,5 @@
+# Monochromatic light at 500 THz
+let planck = 6.62607015e-34 * J * s
+let frequency = 5e14 * Hz
+let energy = planck * frequency
+print energy

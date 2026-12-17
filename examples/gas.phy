@@ -1,0 +1,7 @@
+# One mole in ten litres at equilibrium
+let amount = 1 * mol
+let temperature = 300 * K
+let volume = 0.01 * m * m * m
+let R = 8.314 * J / mol / K
+let pressure = amount * R * temperature / volume
+print pressure
