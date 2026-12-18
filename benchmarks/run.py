@@ -149,6 +149,18 @@ def audit(path, prefix, count):
     return names
 
 
+def current_slope():
+    output, _ = run("simulate", "examples/fput_current.phy", "scenarios/fput.txt")
+    rows = list(csv.reader(output.splitlines()))[1:]
+    require(len(rows) == 11, "incomplete current trajectory")
+    j0, j1, j2 = [float(row[-2]) for row in rows[:3]]
+    h = float(rows[1][0])
+    require(h == 0.0001 and float(rows[2][0]) == 2*h and j0 == -1, "unexpected current data")
+    slope = (-3*j0 + 4*j1 - j2)/(2*h)
+    require(abs(slope - 1.5) < 1e-6, "wrong FPUT current slope")
+    return dict(initial_W=j0, slope_W_per_s=slope, exact_W_per_s=1.5)
+
+
 def proofs():
     results = {}
     artifacts = ROOT / "target" / "lean-sources"
@@ -168,7 +180,7 @@ def proofs():
     results["dimensions"] = audit(dimensions_file, "KtxExport.", 7)
     for name in ("work impulse boost gravity_energy angular quantum oscillator spring lagrange "
                  "mechanics pendulum_theory total_energy coupled_energy noether_translation "
-                 "noether_rotation precession rotating_tensor wave_ring").split():
+                 "noether_rotation precession rotating_tensor wave_ring fput_current fput_witness").split():
         path = f"examples/{name}.phy"
         source, _ = run("lean", path)
         names = [line.split()[-1] for line in source.splitlines() if line.startswith("#print axioms ")]
@@ -179,7 +191,8 @@ def proofs():
         (artifacts / f"{name}.lean").write_text(source, encoding="utf-8")
         results[name] = dict(verified=names, elapsed_ms=ms)
     for name, diagnostic in [("examples/false.phy", "error: `grind` failed"), ("examples/wrong_energy.phy", "unsolved goals"),
-                             ("benchmarks/false_step.phy", "unsolved goals")]:
+                             ("benchmarks/false_step.phy", "unsolved goals"),
+                             ("benchmarks/wrong_balance.phy", "made no progress")]:
         run("lean", name)
         _, ms = run("prove", name, failure=diagnostic)
         results[name] = dict(rejected=True, elapsed_ms=ms)
@@ -205,6 +218,7 @@ def main():
         report["michelson"] = measurements()
         report["rotation"] = rotation()
         report["wave_ring"] = wave_ring()
+        report["fput"] = current_slope()
         report["cli"] = latency()
     file = ROOT / "target" / ("proofs.json" if args.proofs else "benchmarks.json")
     file.write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")

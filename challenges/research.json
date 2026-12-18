@@ -1,5 +1,62 @@
 [
   {
+    "id": "fput",
+    "title": "How does heat conduction scale in a nonlinear chain?",
+    "field": "Statistical mechanics",
+    "description": "In a symmetric FPUT-β chain at zero pressure, does thermal conductivity grow as the chain length raised to 2/5 at fixed positive temperature?",
+    "criteria": "Fix the boundary reservoirs, the linear response limit and the order of the large-system limits. Establish or refute the asymptotic exponent with controlled errors. A local balance and the four-site result below do not determine long-time correlations or this exponent.",
+    "links": [
+      [
+        "Lepri, Livi and Politi · transport review",
+        "https://arxiv.org/abs/2602.15512"
+      ],
+      [
+        "Journal version and open questions",
+        "https://link.springer.com/article/10.1007/s10955-026-03692-1"
+      ]
+    ],
+    "kind": "Theory",
+    "author": "Kinetheorix"
+  },
+  {
+    "id": "pyrochlore",
+    "title": "Which symmetries survive in a frustrated quantum magnet?",
+    "field": "Condensed matter",
+    "description": "For the nearest-neighbor spin-½ Heisenberg antiferromagnet on the three-dimensional pyrochlore lattice, is there long-range valence-bond order in the thermodynamic ground state?",
+    "criteria": "Specify a bond-order observable that separates the proposed crystal pattern from competing spin-liquid states. Bound the thermodynamic limit using compatible boundary conditions. A comparison of variational energies on a few clusters is not conclusive.",
+    "links": [
+      [
+        "Spin-liquid proposal",
+        "https://arxiv.org/abs/2311.11561"
+      ],
+      [
+        "Valence-bond crystal proposal",
+        "https://arxiv.org/abs/2509.13746"
+      ]
+    ],
+    "kind": "Theory",
+    "author": "Kinetheorix"
+  },
+  {
+    "id": "evaporation",
+    "title": "How could Hawking radiation return quantum information?",
+    "field": "Quantum gravity",
+    "description": "For an evaporating black hole formed from a pure state in asymptotically flat spacetime, what dynamics would recover the initial quantum information in the outgoing radiation?",
+    "criteria": "State the gravitational model and accessible observables. Construct a recovery map for a specified family of initial states and bound the error. Distinguish an analogue horizon, an entropy calculation and a microscopic recovery mechanism in gravity.",
+    "links": [
+      [
+        "Semiclassical assumptions and singularities",
+        "https://arxiv.org/abs/2305.01617"
+      ],
+      [
+        "Information recovery in an analogue model",
+        "https://arxiv.org/abs/2602.07043"
+      ]
+    ],
+    "kind": "Theory",
+    "author": "Kinetheorix"
+  },
+  {
     "id": "spin-two",
     "title": "Does the spin-2 chain stay gapped?",
     "field": "Condensed matter",

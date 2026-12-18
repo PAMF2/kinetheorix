@@ -2,6 +2,19 @@
 
 Use English for code comments, diagnostics, examples, documentation, benchmark reports, commit messages and pull requests.
 
+## Documentation
+
+Edit the Markdown in `docs/guide` and its navigation.json. The documentation builder inlines model files and writes static HTML, downloadable Markdown and the search index to `site`. Commit both source and generated pages. Use Python 3.11+ for the docs toolchain.
+
+```sh
+python -m pip install -r docs/guide/requirements.txt
+python tools/build_docs.py
+python tools/build_docs.py --check
+python -m pip install playwright
+python -m playwright install chromium
+python tools/check_site.py
+```
+
 ## Challenge submissions
 
 Follow the [fixed-goal and research contribution guide](challenges/README.md). Keep statement changes separate from solution submissions. Reviewers should verify prior work, assumptions, attribution and mathematical scope before merging. Open propositions are excluded from proof counts.

@@ -196,11 +196,16 @@ pub fn derive(m: &Model) -> Result<String> {
     }
     let mut dim = m.invariant.dim;
     dim[2] = dim[2].checked_sub(1).ok_or("dimension overflow")?;
+    let derivative = p.dt(m)?;
     out.push_str(&format!(
         "dQ/dt = {} [{}]\n",
-        p.dt(m)?.show(),
+        derivative.show(),
         format_dim(dim)
     ));
+    if let Some(rate) = &m.balance {
+        let residual = derivative.add(&Poly::from_expr(rate)?, -1)?;
+        out.push_str(&format!("balance residual = {}\n", residual.show()));
+    }
     Ok(crate::vectors::readable(&out))
 }
 

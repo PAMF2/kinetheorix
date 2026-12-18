@@ -1,0 +1,23 @@
+# Kinetheorix documentation
+
+> A physics language with Lean verification.
+
+- [Overview](learn.md): Choose a path through the physics language, from checking a unit to submitting a machine-checked proof.
+- [Installation](install.md): Build the compiler first. Add Lean when you are ready to verify a theorem.
+- [Quickstart](quickstart.md): Derive a conservation law for an ideal spring and check it with Lean.
+- [Quantities and units](units.md): Calculate with SI units and catch an invalid expression before it runs.
+- [Dynamics and simulation](dynamics.md): Turn a system of differential equations into a numerical trajectory.
+- [Noether symmetries](symmetry.md): Derive angular momentum from rotational symmetry, then break that symmetry.
+- [Vectors and tensors](tensors.md): Represent Cartesian components, contractions and periodic wave models.
+- [Energy transport](transport.md): Prove an exact rate of change for the energy current of a four-site nonlinear chain.
+- [Write a theorem](theorems.md): State exactly what follows from your assumptions and reuse the result.
+- [Choose a tactic](tactics.md): Pick a proof strategy from the shape of the goal.
+- [Inspect a Lean proof](verification.md): Read the generated proposition and understand what the checker guarantees.
+- [Analyze measurements](experiments.md): Estimate gravity from a pendulum, then generate an experiment from CSV.
+- [AI proof loop](ai.md): Use a local generator to propose proof steps, learn from diagnostics and replay accepted proofs.
+- [Submit a solution](solutions.md): Check a proof against a fixed goal and send it for review.
+- [Create a challenge](authoring.md): Publish a practice exercise or propose a research question with a clear acceptance criterion.
+- [CLI reference](reference.md): Look up commands, required inputs, output formats and tool dependencies.
+- [Language syntax](syntax.md): Find declarations, supported operations and file conventions.
+- [Example library](examples.md): Browse runnable programs by subject and inspect their source.
+- [Troubleshooting](troubleshooting.md): Reproduce common failures and isolate the step that needs attention.

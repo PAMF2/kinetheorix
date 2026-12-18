@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choose a tactic · Kinetheorix Docs</title>
+<meta name="description" content="Pick a proof strategy from the shape of the goal.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html" aria-current="page">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Prove results
+<a class="md" href="tactics.md" download>↓ Markdown</a></div>
+<h1>Choose a tactic</h1><p class="lead">Pick a proof strategy from the shape of the goal.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#match-the-tactic-to-the-goal">Match the tactic to the goal</a><a href="#build-intermediate-steps">Build intermediate steps</a><a href="#diagnose-a-failure">Diagnose a failure</a></details>
+<h2 id="match-the-tactic-to-the-goal">Match the tactic to the goal</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Tactic</th>
+<th>Use it for</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ring</code></td>
+<td>Polynomial identities without premises</td>
+<td>Expand a squared sum</td>
+</tr>
+<tr>
+<td><code>linarith</code></td>
+<td>Linear consequences of equalities and inequalities</td>
+<td>Combine two lower bounds</td>
+</tr>
+<tr>
+<td><code>nlinarith</code></td>
+<td>Polynomial inequalities</td>
+<td>Use nonnegative squares</td>
+</tr>
+<tr>
+<td><code>positivity</code></td>
+<td>Signs determined by expression structure</td>
+<td>Prove a squared speed is nonnegative</td>
+</tr>
+<tr>
+<td><code>grind</code></td>
+<td>Equalities and arithmetic with hypotheses</td>
+<td>Substitute the equations of motion</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="build-intermediate-steps">Build intermediate steps</h2>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/mechanics.phy">examples/mechanics.phy</a></p>
+<pre><code class="language-phy"># A lemma about displacement and the difference of squared speeds.
+theorem difference
+symbol u = m/s
+symbol v = m/s
+prove (v-u)*(v+u) == v^2-u^2 by ring
+end
+
+# Constant acceleration. The two kinematic equations are assumptions.
+theorem workEnergy
+symbol mass = kg
+symbol initial = m/s
+symbol final = m/s
+symbol acceleration = m/s^2
+symbol duration = s
+symbol displacement = m
+assume final-initial == acceleration*duration
+assume 2*displacement == (initial+final)*duration
+use difference initial final
+have final^2-initial^2 == 2*acceleration*displacement by grind
+prove mass*(final^2-initial^2) == 2*mass*acceleration*displacement by grind
+end
+</code></pre>
+<p><code>difference</code> is independent of the motion model. The work–energy proof uses it to factor a difference of squares and then substitutes the kinematic hypotheses. Give an intermediate fact with <code>have</code> when the final tactic cannot see the needed identity.</p>
+<h2 id="diagnose-a-failure">Diagnose a failure</h2>
+<ol>
+<li>Print the Lean source with <code>cargo run -- lean examples/mechanics.phy</code>.</li>
+<li>Identify which premise, intermediate step or final claim failed.</li>
+<li>Check the order of arguments and whether you need a sign assumption.</li>
+<li>Add an intermediate result or change the tactic. Keep the goal fixed when submitting a solution.</li>
+</ol>
+<p>A tactic failure alone does not disprove a proposition. See <a href="troubleshooting.html">common diagnostics</a>.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/tactics.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20tactics">Report an issue ↗</a></div>
+<div class="pager"><a href="theorems.html"><span>← Previous</span>Write a theorem</a><a href="verification.html"><span>Next →</span>Inspect a Lean proof</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#match-the-tactic-to-the-goal">Match the tactic to the goal</a><a href="#build-intermediate-steps">Build intermediate steps</a><a href="#diagnose-a-failure">Diagnose a failure</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

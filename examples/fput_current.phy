@@ -1,0 +1,22 @@
+# Four equal masses. ri is the extension from site i to site i+1.
+# stiff and beta are coefficients per unit mass.
+symbol mass = kg
+symbol stiff = Hz^2
+symbol beta = Hz^2/m^2
+state r0 = m
+state v0 = m/s
+state r1 = m
+state v1 = m/s
+state r2 = m
+state v2 = m/s
+state r3 = m
+state v3 = m/s
+rate r0 = v1-v0
+rate v0 = (stiff*r0+beta*r0^3)-(stiff*r3+beta*r3^3)
+rate r1 = v2-v1
+rate v1 = (stiff*r1+beta*r1^3)-(stiff*r0+beta*r0^3)
+rate r2 = v3-v2
+rate v2 = (stiff*r2+beta*r2^3)-(stiff*r1+beta*r1^3)
+rate r3 = v0-v3
+rate v3 = (stiff*r3+beta*r3^3)-(stiff*r2+beta*r2^3)
+balance -mass*((v0+v1)*(stiff*r0+beta*r0^3)+(v1+v2)*(stiff*r1+beta*r1^3)+(v2+v3)*(stiff*r2+beta*r2^3)+(v3+v0)*(stiff*r3+beta*r3^3))/2 == -3*mass*beta*(r0^2*(v1^2-v0^2)+r1^2*(v2^2-v1^2)+r2^2*(v3^2-v2^2)+r3^2*(v0^2-v3^2))/2

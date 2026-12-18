@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create a challenge · Kinetheorix Docs</title>
+<meta name="description" content="Publish a practice exercise or propose a research question with a clear acceptance criterion.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html" aria-current="page">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Community
+<a class="md" href="authoring.md" download>↓ Markdown</a></div>
+<h1>Create a challenge</h1><p class="lead">Publish a practice exercise or propose a research question with a clear acceptance criterion.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#choose-a-track">Choose a track</a><a href="#create-an-exercise">Create an exercise</a><a href="#validate-and-publish">Validate and publish</a><a href="#propose-research">Propose research</a></details>
+<h2 id="choose-a-track">Choose a track</h2>
+<p>Use the <a href="submit.html">proposal form</a> for a reviewed GitHub issue, or contribute the files directly via a pull request. Research questions require sources and an explicit criterion for progress. A practice exercise requires a compilable statement.</p>
+<h2 id="create-an-exercise">Create an exercise</h2>
+<p>Create a folder such as <code>challenges/community/speed-square</code>. Use a unique lowercase slug beginning with a letter. Place these two files inside it.</p>
+<h3 id="infojson">info.json</h3>
+<pre><code class="language-json">{
+  &quot;title&quot;: &quot;A squared speed&quot;,
+  &quot;field&quot;: &quot;Mechanics&quot;,
+  &quot;author&quot;: &quot;your-handle&quot;,
+  &quot;description&quot;: &quot;Prove nonnegativity for real velocities.&quot;
+}
+</code></pre>
+<h3 id="goalphy">goal.phy</h3>
+<pre><code class="language-phy">theorem squareSpeed
+symbol velocity = m/s
+goal velocity^2 &gt;= 0*m^2*Hz^2
+</code></pre>
+<p>Earlier lemmas require complete proofs. End the final declaration with a single goal and omit <code>end</code>. Optionally put a proof in <code>solutions/HANDLE.phy</code>.</p>
+<h2 id="validate-and-publish">Validate and publish</h2>
+<pre><code class="language-sh">cargo build --locked --release
+python tools/catalog.py
+python tools/catalog.py --verify
+</code></pre>
+<p>Commit the new folder and generated <code>site/catalog.js</code>. CI compiles propositions, checks submitted proofs and detects a stale catalogue. An exercise without an accepted submission is listed as unsolved in this repository.</p>
+<h2 id="propose-research">Propose research</h2>
+<p>For a research listing, add an entry to <code>challenges/research.json</code>. Document the current literature, the precise scope of your question and what would count as a proof, counterexample or measurement.</p>
+<p>For native Lean work, add a module to <code>PhysicsLib</code> and import it in <code>PhysicsLib.lean</code>. Use <code>def</code> with type <code>Prop</code> for an open target. Add a theorem and its axiom report only when you have a proof. Update the audit count in <code>benchmarks/run.py</code> for verified additions.</p>
+<p>For experiments, document provenance, licensing, calibration, uncertainties and a reproducible command. Reviewers evaluate scientific claims separately from compilation.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/authoring.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20authoring">Report an issue ↗</a></div>
+<div class="pager"><a href="solutions.html"><span>← Previous</span>Submit a solution</a><a href="reference.html"><span>Next →</span>CLI reference</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#choose-a-track">Choose a track</a><a href="#create-an-exercise">Create an exercise</a><a href="#validate-and-publish">Validate and publish</a><a href="#propose-research">Propose research</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

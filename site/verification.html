@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inspect a Lean proof · Kinetheorix Docs</title>
+<meta name="description" content="Read the generated proposition and understand what the checker guarantees.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html" aria-current="page">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Prove results
+<a class="md" href="verification.md" download>↓ Markdown</a></div>
+<h1>Inspect a Lean proof</h1><p class="lead">Read the generated proposition and understand what the checker guarantees.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#inspect-the-generated-theorem">Inspect the generated theorem</a><a href="#check-the-proof">Check the proof</a><a href="#separate-the-trust-boundaries">Separate the trust boundaries</a><a href="#read-research-statements">Read research statements</a></details>
+<h2 id="inspect-the-generated-theorem">Inspect the generated theorem</h2>
+<pre><code class="language-sh">cargo run -- lean examples/spring.phy
+</code></pre>
+<p>The first binders are compiler-generated names. Read the declarations in source order.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Lean name</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>x1</code>, <code>x2</code></td>
+<td>Constant mass and angular frequency</td>
+</tr>
+<tr>
+<td><code>x3</code>, <code>x4</code></td>
+<td>Position and velocity as functions of real time</td>
+</tr>
+<tr>
+<td><code>h5</code></td>
+<td>The derivative of position equals velocity</td>
+</tr>
+<tr>
+<td><code>h6</code></td>
+<td>The derivative of velocity equals the restoring acceleration</td>
+</tr>
+<tr>
+<td><code>a</code>, <code>b</code></td>
+<td>Arbitrary real times</td>
+</tr>
+</tbody>
+</table></div>
+<p>The conclusion equates energy at <code>a</code> and <code>b</code>. The theorem assumes trajectories with the given derivatives. It does not construct the trajectories.</p>
+<h2 id="check-the-proof">Check the proof</h2>
+<pre><code class="language-sh">cargo run -- prove examples/spring.phy
+</code></pre>
+<p>The CLI runs Lean and inspects the axiom report. Accepted declarations use no axioms or a subset of <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. A placeholder proof using <code>sorryAx</code> fails the audit.</p>
+<h2 id="separate-the-trust-boundaries">Separate the trust boundaries</h2>
+<p>The Rust compiler checks dimensions, translates the model and selects a claim. Lean checks the emitted claim. Review the translation and the relationship between the assumptions and a physical system separately.</p>
+<pre><code class="language-sh">cargo run -- physlean examples/noether_rotation.phy
+</code></pre>
+<p>The PhysLean bridge exports dimensions and round-trip obligations. It does not validate the measured values or import an entire physical theory.</p>
+<h2 id="read-research-statements">Read research statements</h2>
+<p>A declaration of type <code>Prop</code> names a question. A theorem supplies evidence for a proposition. <a href="https://github.com/PAMF2/kinetheorix/blob/main/PhysicsLib/Frontiers.lean">Frontiers.lean</a> contains both. Building it checks the definitions and auxiliary lemmas without claiming the open targets.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/verification.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20verification">Report an issue ↗</a></div>
+<div class="pager"><a href="tactics.html"><span>← Previous</span>Choose a tactic</a><a href="experiments.html"><span>Next →</span>Analyze measurements</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#inspect-the-generated-theorem">Inspect the generated theorem</a><a href="#check-the-proof">Check the proof</a><a href="#separate-the-trust-boundaries">Separate the trust boundaries</a><a href="#read-research-statements">Read research statements</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

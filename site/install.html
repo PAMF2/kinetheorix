@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Installation · Kinetheorix Docs</title>
+<meta name="description" content="Build the compiler first. Add Lean when you are ready to verify a theorem.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html" aria-current="page">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Get started
+<a class="md" href="install.md" download>↓ Markdown</a></div>
+<h1>Installation</h1><p class="lead">Build the compiler first. Add Lean when you are ready to verify a theorem.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#prerequisites">Prerequisites</a><a href="#build-the-compiler">Build the compiler</a><a href="#set-up-lean">Set up Lean</a><a href="#verify-the-installation">Verify the installation</a></details>
+<h2 id="prerequisites">Prerequisites</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>When you need it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://git-scm.com/">Git</a></td>
+<td>Clone the project and contribute changes</td>
+</tr>
+<tr>
+<td><a href="https://rustup.rs/">Rust 1.88+</a></td>
+<td>Compile and run the language</td>
+</tr>
+<tr>
+<td><a href="https://lean-lang.org/install/">Elan</a></td>
+<td>Install the pinned Lean toolchain and Lake for proofs</td>
+</tr>
+<tr>
+<td>Python 3.10+</td>
+<td>Run benchmarks, generate experiments and use the proof loop</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="build-the-compiler">Build the compiler</h2>
+<p>Run these commands in a terminal. The rest of this documentation assumes your working directory is the repository root.</p>
+<pre><code class="language-sh">git clone https://github.com/PAMF2/kinetheorix.git
+cd kinetheorix
+cargo build --locked --release
+cargo run -- check examples/fall.phy
+</code></pre>
+<p>The final line should print <code>dimensions OK</code>. The release executable lives in <code>target/release</code> and has an <code>.exe</code> extension on Windows. Running <code>cargo run --</code> builds and runs the local development binary.</p>
+<h2 id="set-up-lean">Set up Lean</h2>
+<p>Install Elan and reopen your terminal. Lake reads <code>lean-toolchain</code> in this repository. The first dependency download needs network access and can take several minutes.</p>
+<pre><code class="language-sh">lake --version
+lake exe cache get Mathlib.Analysis.Calculus.ContDiff.Basic Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Analysis.Normed.Field.Lemmas Mathlib.Tactic.FinCases Mathlib.Algebra.BigOperators.Fin Mathlib.Data.Fin.VecNotation
+lake build PhysicsLib
+</code></pre>
+<h2 id="verify-the-installation">Verify the installation</h2>
+<pre><code class="language-sh">cargo run -- prove examples/spring.phy
+</code></pre>
+<p>Look for <code>Verified by Lean 4</code>. If Lake cannot find a module, follow the <a href="troubleshooting.html#missing-tools">setup diagnostics</a>. You can already <a href="dynamics.html">simulate a trajectory</a> with Rust alone.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/install.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20install">Report an issue ↗</a></div>
+<div class="pager"><a href="learn.html"><span>← Previous</span>Overview</a><a href="quickstart.html"><span>Next →</span>Quickstart</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#prerequisites">Prerequisites</a><a href="#build-the-compiler">Build the compiler</a><a href="#set-up-lean">Set up Lean</a><a href="#verify-the-installation">Verify the installation</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

@@ -6,6 +6,9 @@
 
 | Track | What to contribute | What the verifier can establish |
 | --- | --- | --- |
+| [FPUT transport](https://arxiv.org/abs/2602.15512) | Investigate the large-system exponent. | [Exact derivative and initial slope](../site/transport.md) for a four-site ring. |
+| [Pyrochlore magnet](https://arxiv.org/abs/2509.13746) | Compare symmetry breaking and spin liquid proposals. | Research proposal only. |
+| [Black hole evaporation](https://arxiv.org/abs/2305.01617) | Construct a recovery map in a specified model. | Research proposal only. |
 | [Spin-2 chain](https://arxiv.org/abs/2611.11049) | Check the construction of the finite Hamiltonian. Investigate a uniform gap on large even rings. The cited proof concerns spin 1. | The type of `SpinTwo.uniformGap`. No proof of this target is included. |
 | [Unforced periodic flow](https://github.com/openai/NavierStokesAndEuler) | Study zero external forcing in [alternative B](https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf). The linked solutions cover forced breakdown in C and D. | The definition of `unforcedGlobal` and the constant velocity special case. |
 | [Yang–Mills spectrum](https://github.com/yang-mills-group/OpenAI-YM-20261104) | Connect a physical Hamiltonian to a positive gap. The existence result leaves this question open. | An abstract spectral criterion and a soft-mode obstruction. No QFT construction is imported. |

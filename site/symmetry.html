@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noether symmetries · Kinetheorix Docs</title>
+<meta name="description" content="Derive angular momentum from rotational symmetry, then break that symmetry.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html" aria-current="page">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Model physics
+<a class="md" href="symmetry.md" download>↓ Markdown</a></div>
+<h1>Noether symmetries</h1><p class="lead">Derive angular momentum from rotational symmetry, then break that symmetry.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#describe-a-rotation">Describe a rotation</a><a href="#derive-the-charge">Derive the charge</a><a href="#apply-noethers-theorem">Apply Noether’s theorem</a><a href="#break-rotational-symmetry">Break rotational symmetry</a></details>
+<h2 id="describe-a-rotation">Describe a rotation</h2>
+<p>The two coordinates share one angular frequency. A small rotation changes x by −y and y by x per unit angle. Declare those changes before the Lagrangian.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/noether_rotation.phy">examples/noether_rotation.phy</a></p>
+<pre><code class="language-phy"># Infinitesimal rotation in the plane.
+symbol mass = kg
+symbol omega = Hz
+state x = m
+state y = m
+state vx = m/s
+state vy = m/s
+rate x = vx
+rate y = vy
+rate vx = -omega^2*x
+rate vy = -omega^2*y
+symmetry x = -y
+symmetry y = x
+lagrangian x vx, y vy = mass*(vx^2 + vy^2 - omega^2*(x^2+y^2))/2
+</code></pre>
+<h2 id="derive-the-charge">Derive the charge</h2>
+<pre><code class="language-sh">cargo run -- derive examples/noether_rotation.phy
+</code></pre>
+<p>The compiler differentiates the Lagrangian with respect to each velocity, checks the Euler–Lagrange equations against your rates and computes the first variation. Look for these lines.</p>
+<pre><code class="language-text">Euler-Lagrange residual = 0
+delta L = 0
+Noether charge = -mass*vx*y + mass*vy*x
+</code></pre>
+<p>The charge is angular momentum about the origin. Omit the symmetry lines to derive energy instead. This mode handles autonomous polynomial mechanics with position-dependent generators.</p>
+<h2 id="apply-noethers-theorem">Apply Noether’s theorem</h2>
+<pre><code class="language-sh">cargo run -- prove examples/noether_rotation.phy
+</code></pre>
+<p>The emitted proof applies <a href="https://github.com/PAMF2/kinetheorix/blob/main/PhysicsLib/Noether.lean">Kinetheorix.noether</a>. The CLI uses zero boundary term. The underlying theorem also allows variations that are total derivatives.</p>
+<h2 id="break-rotational-symmetry">Break rotational symmetry</h2>
+<pre><code class="language-sh">cargo run -- derive benchmarks/broken_rotation.phy
+</code></pre>
+<p>Doubling the stiffness along one axis leaves <code>delta L = -mass*omega^2*x*y</code>. The compiler rejects this proposed symmetry before calling Lean.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/symmetry.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20symmetry">Report an issue ↗</a></div>
+<div class="pager"><a href="dynamics.html"><span>← Previous</span>Dynamics and simulation</a><a href="tensors.html"><span>Next →</span>Vectors and tensors</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#describe-a-rotation">Describe a rotation</a><a href="#derive-the-charge">Derive the charge</a><a href="#apply-noethers-theorem">Apply Noether’s theorem</a><a href="#break-rotational-symmetry">Break rotational symmetry</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

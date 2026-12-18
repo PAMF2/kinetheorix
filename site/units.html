@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quantities and units · Kinetheorix Docs</title>
+<meta name="description" content="Calculate with SI units and catch an invalid expression before it runs.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html" aria-current="page">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Model physics
+<a class="md" href="units.md" download>↓ Markdown</a></div>
+<h1>Quantities and units</h1><p class="lead">Calculate with SI units and catch an invalid expression before it runs.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#calculate-with-units">Calculate with units</a><a href="#unit-rules">Unit rules</a><a href="#diagnose-a-mismatch">Diagnose a mismatch</a></details>
+<h2 id="calculate-with-units">Calculate with units</h2>
+<p>A numeric program binds values with <code>let</code> and selects output with <code>print</code>. In the following example, an object starts from rest and falls for three seconds under constant acceleration.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/fall.phy">examples/fall.phy</a></p>
+<pre><code class="language-phy">let mass = 2 * kg
+let gravity = 9.81 * m / s / s
+let time = 3 * s
+let speed = gravity * time
+let force = mass * gravity
+let energy = mass * speed * speed / 2
+print speed
+print force
+print energy
+</code></pre>
+<pre><code class="language-sh">cargo run -- check examples/fall.phy
+cargo run -- emit examples/fall.phy
+</code></pre>
+<p><code>emit</code> prints Rust code. To run it in a POSIX shell, compile the generated file after building the project.</p>
+<pre><code class="language-sh">cargo run -- emit examples/fall.phy &gt; target/fall.rs
+rustc target/fall.rs -o target/fall
+./target/fall
+</code></pre>
+<p>The predicted speed is 29.43 m/s. A calculation with numeric constants makes no claim about other initial conditions.</p>
+<h2 id="unit-rules">Unit rules</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Requirement</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add or subtract</td>
+<td>Equal dimensions</td>
+<td><code>2*m + 3*m</code></td>
+</tr>
+<tr>
+<td>Multiply</td>
+<td>Add dimension exponents</td>
+<td><code>3*N*2*m</code></td>
+</tr>
+<tr>
+<td>Divide numeric values</td>
+<td>Subtract dimension exponents</td>
+<td><code>12*m/(3*s)</code></td>
+</tr>
+<tr>
+<td>Square root</td>
+<td>Even exponents</td>
+<td><code>sqrt(4*m^2)</code></td>
+</tr>
+<tr>
+<td>sin, cos, exp</td>
+<td>Dimensionless input</td>
+<td><code>cos(0)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Convert input scales explicitly. For example, write <code>72*1000*m/(3600*s)</code> for 72 km/h. In real proofs use <code>0*m*Hz</code> for zero velocity because symbolic division is restricted. See <a href="syntax.html">syntax</a> for the complete unit list.</p>
+<h2 id="diagnose-a-mismatch">Diagnose a mismatch</h2>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/invalid.phy">examples/invalid.phy</a></p>
+<pre><code class="language-phy">let distance = 10 * m
+let duration = 2 * s
+let impossible = distance + duration
+</code></pre>
+<pre><code class="language-sh">cargo run -- check examples/invalid.phy
+</code></pre>
+<p>The expected error is <code>line 3: incompatible dimensions m and s</code>. If you intended to calculate speed, replace the sum with <code>distance/duration</code>.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/units.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20units">Report an issue ↗</a></div>
+<div class="pager"><a href="quickstart.html"><span>← Previous</span>Quickstart</a><a href="dynamics.html"><span>Next →</span>Dynamics and simulation</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#calculate-with-units">Calculate with units</a><a href="#unit-rules">Unit rules</a><a href="#diagnose-a-mismatch">Diagnose a mismatch</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

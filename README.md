@@ -14,9 +14,20 @@
 
 [Challenges](challenges/README.md) | [Quick start](#try-it) · [Benchmarks](benchmarks/README.md) · [Offline lab](docs/lab.html) · [Proof examples](#build-a-proof-from-smaller-theorems)
 
+## Can the energy current change in an isolated ring?
+
+The [worked derivation](site/transport.md) gives an exact current derivative for four masses with nonlinear springs. The language now accepts `balance Q == R` for proofs that the time derivative of Q is R. The second file evaluates that rate at zero total momentum.
+
+```sh
+cargo run -- prove examples/fput_current.phy
+cargo run -- prove examples/fput_witness.phy
+```
+
+Browse [installation](site/install.md), [quickstart](site/quickstart.md), [the CLI](site/reference.md), [example programs](site/examples.md) and [common errors](site/troubleshooting.md).
+
 ## Community proof lab
 
-[Explore six research questions](challenges/research.json), contribute a [fixed-goal exercise](challenges/README.md) or [inspect the Lean definitions](PhysicsLib/Frontiers.lean). Solutions supply proof steps only. Lean checks the original statement and every premise. The research questions include ongoing work beyond published existence and breakdown results.
+[Explore nine research questions](challenges/research.json), contribute a [fixed-goal exercise](challenges/README.md) or [inspect the Lean definitions](PhysicsLib/Frontiers.lean). Solutions supply proof steps only. Lean checks the original statement and every premise. The research questions include ongoing work beyond published existence and breakdown results.
 
 After the [Lean setup](#conservation-laws-over-the-reals), try a verified solution, a feedback loop with JSONL candidates and a historical measurement comparison.
 
@@ -58,7 +69,7 @@ The first computes the symbolic time derivative of energy. The second writes a n
 | Check | Coverage |
 | --- | --- |
 | Dimensional analysis | 350 equivalent expressions and 350 invalid mutations |
-| Lean 4 | 20 generated theorems in 18 programs and three negative controls |
+| Lean 4 | 22 generated theorems in 20 programs and four negative controls |
 | Numerical accuracy | Five RK4 refinements against the exact solution |
 | Experimental data | 100 historical speed-of-light measurements |
 

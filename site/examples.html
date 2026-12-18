@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Example library · Kinetheorix Docs</title>
+<meta name="description" content="Browse runnable programs by subject and inspect their source.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="">Documentation</a>
+<a href="reference.html" class="active">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html" aria-current="page">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Reference
+<a class="md" href="examples.md" download>↓ Markdown</a></div>
+<h1>Example library</h1><p class="lead">Browse runnable programs by subject and inspect their source.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#mechanics">Mechanics</a><a href="#waves-and-quantum-systems">Waves and quantum systems</a><a href="#nonlinear-transport">Nonlinear transport</a><a href="#experiments">Experiments</a><a href="#controlled-failures">Controlled failures</a></details>
+<h2 id="mechanics">Mechanics</h2>
+<p>Each row gives a complete command to run from the repository root.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/spring.phy">spring</a></td>
+<td><code>cargo run -- derive examples/spring.phy</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/mechanics.phy">mechanics</a></td>
+<td><code>cargo run -- prove examples/mechanics.phy</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/noether_rotation.phy">noether_rotation</a></td>
+<td><code>cargo run -- derive examples/noether_rotation.phy</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/coupled_energy.phy">coupled_energy</a></td>
+<td><code>cargo run -- derive examples/coupled_energy.phy</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/projectile.phy">projectile</a></td>
+<td><code>cargo run -- simulate examples/projectile.phy scenarios/air.txt</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="waves-and-quantum-systems">Waves and quantum systems</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/wave_ring.phy">wave_ring</a></td>
+<td><code>cargo run -- simulate examples/wave_ring.phy scenarios/wave_ring.txt</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/quantum.phy">quantum</a></td>
+<td><code>cargo run -- prove examples/quantum.phy</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/precession.phy">precession</a></td>
+<td><code>cargo run -- derive examples/precession.phy</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/rotating_tensor.phy">rotating_tensor</a></td>
+<td><code>cargo run -- derive examples/rotating_tensor.phy</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="nonlinear-transport">Nonlinear transport</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/fput_current.phy">fput_current</a></td>
+<td><code>cargo run -- derive examples/fput_current.phy</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/fput_witness.phy">fput_witness</a></td>
+<td><code>cargo run -- prove examples/fput_witness.phy</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="experiments">Experiments</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/pendulum.phy">pendulum</a></td>
+<td><code>cargo run -- check examples/pendulum.phy</code></td>
+</tr>
+<tr>
+<td><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/michelson.phy">michelson</a></td>
+<td><code>cargo run -- experiment examples/michelson.phy data/morley.csv</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="controlled-failures">Controlled failures</h2>
+<p>These examples are designed to fail. Check the diagnostic against the <a href="troubleshooting.html">troubleshooting guide</a> before interpreting the result.</p>
+<pre><code class="language-sh">cargo run -- check examples/invalid.phy
+cargo run -- derive benchmarks/broken_rotation.phy
+cargo run -- prove examples/wrong_energy.phy
+</code></pre>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/examples.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20examples">Report an issue ↗</a></div>
+<div class="pager"><a href="syntax.html"><span>← Previous</span>Language syntax</a><a href="troubleshooting.html"><span>Next →</span>Troubleshooting</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#mechanics">Mechanics</a><a href="#waves-and-quantum-systems">Waves and quantum systems</a><a href="#nonlinear-transport">Nonlinear transport</a><a href="#experiments">Experiments</a><a href="#controlled-failures">Controlled failures</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

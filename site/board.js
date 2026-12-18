@@ -8,11 +8,11 @@ function add(parent, tag, text, href) {
   parent.append(node);
   return node;
 }
-const field=$('#field'), statusFilter=$('#status'), search=$('input');
+const track=$('#track'), field=$('#field'), statusFilter=$('#status'), search=$('input');
 for (const name of [...new Set(catalog.map(c=>c.field))].sort()) add(field,'option',name);
 function list(){
   const cards=$('#cards'); cards.replaceChildren();
-  const matches=catalog.filter(c=>(!field.value||field.value===c.field)&&
+  const matches=catalog.filter(c=>(!track.value||track.value===c.kind)&&(!field.value||field.value===c.field)&&
     (!statusFilter.value||statusFilter.value===c.status)&&
     [c.title,c.description,c.field,c.id,c.author].join(' ').toLowerCase().includes(search.value.trim().toLowerCase()));
   $('#count').textContent=matches.length+' of '+catalog.length+' challenges';
@@ -42,14 +42,20 @@ function route(){
       add(detail,'p','Write proof steps in my.phy. You may use have and use. End with finish by followed by an allowed tactic. Try the shortest solution first.');
       add(detail,'pre','finish by grind');
       add(detail,'pre','cargo run -- challenge '+id+' my.phy');
-      add(detail,'a','Read the submission guide →','learn.html#contribute');
+      add(detail,'a','Read the submission guide →','solutions.html');
       add(detail,'h2','Reviewed solutions');
       if(!c.solutions.length) add(detail,'p','No solution in this repository yet. This is a practice exercise.');
       for(const s of c.solutions) add(detail,'a',s.split('/').pop()+' ↗',link(s));
       add(detail,'p',''); add(detail,'a','Inspect the goal ↗',link(c.path));
     }else{
       add(detail,'h2','What would count?'); add(detail,'p',c.criteria);
-      if(c.kind==='Theory'){
+      if(c.id==='fput'){
+        add(detail,'h2','A four-site calculation');
+        add(detail,'p','The nonlinear chain can conserve energy while the sum of its bond currents changes. Inspect the exact derivative and compare the initial slope with a simulation.');
+        add(detail,'a','Read the derivation and run the proof', 'transport.html');
+        add(detail,'pre','cargo run -- prove examples/fput_current.phy');
+      }
+      if(['mass-gap','flow','spin-two'].includes(c.id)){
         add(detail,'a','Inspect the Lean definitions ↗',link('PhysicsLib/Frontiers.lean'));
         add(detail,'pre','lake build PhysicsLib\nlake env lean PhysicsLib/Frontiers.lean');
         add(detail,'p','Building the file checks definitions and auxiliary lemmas. It does not settle the research question.');
@@ -65,6 +71,6 @@ function route(){
   }
   window.scrollTo(0,0);
 }
-for(const input of [search,field,statusFilter]) input.addEventListener('input',list);
+for(const input of [search,track,field,statusFilter]) input.addEventListener('input',list);
 window.addEventListener('hashchange',route);
 list(); route();

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Language syntax · Kinetheorix Docs</title>
+<meta name="description" content="Find declarations, supported operations and file conventions.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="">Documentation</a>
+<a href="reference.html" class="active">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html" aria-current="page">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Reference
+<a class="md" href="syntax.md" download>↓ Markdown</a></div>
+<h1>Language syntax</h1><p class="lead">Find declarations, supported operations and file conventions.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#file-conventions">File conventions</a><a href="#program-families">Program families</a><a href="#units-and-operators">Units and operators</a><a href="#dynamics-extensions">Dynamics extensions</a><a href="#scenario-files">Scenario files</a></details>
+<h2 id="file-conventions">File conventions</h2>
+<p>Write UTF-8 text with one declaration per line. <code>#</code> starts a comment. Identifiers begin with an ASCII letter and contain letters, digits or underscores. Unit names are reserved. Use explicit multiplication and parentheses for grouping.</p>
+<h2 id="program-families">Program families</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Family</th>
+<th>Declarations</th>
+<th>Final operation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Numerical</td>
+<td><code>let</code></td>
+<td><code>print NAME</code></td>
+</tr>
+<tr>
+<td>Single identity</td>
+<td>optional <code>real</code>, <code>symbol</code>, <code>let</code>, <code>assume</code></td>
+<td><code>prove</code></td>
+</tr>
+<tr>
+<td>Named theorem</td>
+<td><code>theorem</code>, <code>symbol</code>, <code>assume</code>, <code>use</code>, <code>have</code></td>
+<td><code>prove</code> then <code>end</code></td>
+</tr>
+<tr>
+<td>Dynamics</td>
+<td><code>symbol</code>, <code>state</code>, <code>rate</code></td>
+<td><code>observe</code>, <code>conserve</code>, <code>balance</code> or <code>lagrangian</code></td>
+</tr>
+<tr>
+<td>Experiment</td>
+<td><code>input</code>, <code>positive</code>, <code>count</code>, <code>let</code></td>
+<td><code>measure</code> and optional <code>reference</code></td>
+</tr>
+<tr>
+<td>Challenge</td>
+<td>theorem context</td>
+<td><code>goal RELATION</code></td>
+</tr>
+<tr>
+<td>Submission</td>
+<td>optional <code>use</code> and <code>have</code></td>
+<td><code>finish by TACTIC</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>A single symbolic identity defaults to integers. Put <code>real</code> before declarations for real arithmetic. Named theorem blocks use real values. See <a href="theorems.html">theorems</a> for imports and assumptions.</p>
+<h2 id="units-and-operators">Units and operators</h2>
+<p>Base units are <code>kg</code>, <code>m</code>, <code>s</code>, <code>A</code>, <code>K</code>, <code>mol</code> and <code>cd</code>. Derived units are <code>Hz</code>, <code>N</code>, <code>Pa</code>, <code>J</code>, <code>W</code>, <code>C</code>, <code>V</code>, <code>ohm</code>, <code>T</code> and <code>F</code>. Use <code>1</code> for dimensionless inputs.</p>
+<p>Use <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code> and <code>^</code>. Numeric mode supports <code>sqrt</code>, <code>sin</code>, <code>cos</code> and <code>exp</code> subject to dimensional checks. In polynomial proofs use positive integer literal divisors. The expression parser enforces size limits.</p>
+<p>Named theorem relations support <code>==</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code>. Proof tactics are <code>ring</code>, <code>grind</code>, <code>linarith</code>, <code>nlinarith</code> and <code>positivity</code>. See <a href="tactics.html">tactic selection</a>.</p>
+<h2 id="dynamics-extensions">Dynamics extensions</h2>
+<ul>
+<li><code>balance Q == R</code> asserts that the time derivative of Q is R. R must have dimensions of Q divided by time. See <a href="transport.html">energy transport</a>.</li>
+<li><code>vector2</code> and <code>vector3</code> represent Cartesian vectors. Use <code>dot</code> or planar <code>det</code>.</li>
+<li><code>tensor2</code> and <code>tensor3</code> are square rank-two arrays. Use <code>contract</code> for a double contraction.</li>
+<li><code>symmetry q = EXPR</code> supplies a generator component before <code>lagrangian q v, ... = EXPR</code>.</li>
+<li><code>wave_ring N</code> is a complete standalone program with 3 to 8 sites.</li>
+</ul>
+<h2 id="scenario-files">Scenario files</h2>
+<p>Set every input once with <code>set NAME = EXPR</code>. Supply a positive <code>step</code> in seconds and a <code>steps</code> count from 1 to 1,000,000.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/scenarios/spring.txt">scenarios/spring.txt</a></p>
+<pre><code class="language-txt">set mass=2*kg
+set omega=1*Hz
+set x=1*m
+set v=0*m/s
+step 0.01*s
+steps 1000
+</code></pre>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/syntax.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20syntax">Report an issue ↗</a></div>
+<div class="pager"><a href="reference.html"><span>← Previous</span>CLI reference</a><a href="examples.html"><span>Next →</span>Example library</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#file-conventions">File conventions</a><a href="#program-families">Program families</a><a href="#units-and-operators">Units and operators</a><a href="#dynamics-extensions">Dynamics extensions</a><a href="#scenario-files">Scenario files</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

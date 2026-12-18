@@ -11,6 +11,7 @@ pub struct Model {
     pub inputs: Vec<String>,
     pub equations: Vec<(String, Expr)>,
     pub invariant: Expr,
+    pub balance: Option<Expr>,
     params: String,
     components: Vec<crate::noether::Component>,
     pub derivation: String,
@@ -56,6 +57,7 @@ pub fn parse(source: &str) -> Result<Model, String> {
     let mut params = String::new();
     let mut goal = None;
     let mut observed = false;
+    let mut balance = None;
     for (i, line) in source.lines().enumerate() {
         let words = crate::ast::lex(line);
         if words.is_empty() {
@@ -114,8 +116,17 @@ pub fn parse(source: &str) -> Result<Model, String> {
                     ast::parse(rhs, &vars, Mode::Real).map_err(err)?,
                 );
             }
-            ["observe", ..] | ["conserve", ..] | ["lagrangian", ..] => {
+            ["balance", ..] | ["observe", ..] | ["conserve", ..] | ["lagrangian", ..] => {
                 let rhs = match words.as_slice() {
+                    ["balance", rest @ ..] => {
+                        let (left, right) = rest.split_at(
+                            rest.iter()
+                                .position(|w| *w == "==")
+                                .ok_or_else(|| err("expected balance QUANTITY == RATE".into()))?,
+                        );
+                        balance = Some(ast::parse(&right[1..], &vars, Mode::Real).map_err(err)?);
+                        left
+                    }
                     ["conserve", rhs @ ..] => rhs,
                     ["observe", rhs @ ..] => {
                         observed = true;
@@ -146,12 +157,28 @@ pub fn parse(source: &str) -> Result<Model, String> {
                 if !rhs.iter().any(|s| states.contains_key(*s)) {
                     return Err(err("expected a state-dependent quantity".into()));
                 }
-                goal = Some(ast::parse(rhs, &vars, Mode::Real).map_err(err)?);
+                let quantity = ast::parse(rhs, &vars, Mode::Real).map_err(err)?;
+                if let Some(rate) = &balance {
+                    let mut expected = quantity.dim;
+                    expected[2] = expected[2].checked_sub(1).ok_or("dimension overflow")?;
+                    if rate.dim != expected {
+                        return Err(err(format!(
+                            "balance requires {}, got {}",
+                            format_dim(expected),
+                            format_dim(rate.dim)
+                        )));
+                    }
+                }
+                goal = Some(quantity);
             }
-            _ => return Err(err("expected symbol, state, rate or conserve".into())),
+            _ => {
+                return Err(err(
+                    "expected symbol, state, rate, balance or conserve".into()
+                ));
+            }
         }
     }
-    let invariant = goal.ok_or("expected observe, conserve or lagrangian")?;
+    let invariant = goal.ok_or("expected observe, conserve, balance or lagrangian")?;
     let mut model = Model {
         derivation: String::new(),
         components: Vec::new(),
@@ -160,6 +187,7 @@ pub fn parse(source: &str) -> Result<Model, String> {
         inputs,
         equations,
         invariant,
+        balance,
         params,
         rates,
     };
@@ -198,6 +226,24 @@ impl Model {
         } else {
             ""
         };
+        if let Some(rate) = &self.balance {
+            let rhs = rate.code(Mode::Real);
+            return Ok(format!(
+                "import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Tactic.Ring
+
+set_option maxHeartbeats 2000000 in
+theorem balanceLaw{params}
+    (t : Real) : HasDerivAt (fun t : Real => {value}) ({rhs}) t := by
+  convert {proof} using 1
+  all_goals first | ring1 | (simp only [Pi.mul_apply, Pi.add_apply, Pi.sub_apply]; ring)
+
+#print axioms balanceLaw
+"
+            ));
+        }
         Ok(format!(
             "import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -221,6 +267,42 @@ theorem conserved{params}
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn balance_checks_derivative_units_and_shape() {
+        let example = "state x = m\nstate v = m/s\nrate x = v\nrate v = 0*m*Hz^2\n";
+        for goal in [
+            "balance x == x",
+            "balance x",
+            "balance x = v",
+            "balance x == v == v",
+        ] {
+            assert!(parse(&format!("{example}{goal}")).is_err());
+        }
+        let ok = translate(&format!("{example}balance x == v")).unwrap();
+        assert!(ok.contains("theorem balanceLaw"));
+        assert!(!ok.contains("theorem conserved"));
+    }
+
+    #[test]
+    fn current_witness_uses_the_same_rate() {
+        let current = include_str!("../examples/fput_current.phy");
+        let witness = include_str!("../examples/fput_witness.phy");
+        let (_, rhs) = current.split_once(" == ").unwrap();
+        assert!(witness.contains(&format!("prove {} == 3*W*Hz/2", rhs.trim())));
+        let model = parse(current).unwrap();
+        assert!(
+            crate::algebra::derive(&model)
+                .unwrap()
+                .contains("balance residual = 0\n")
+        );
+        let wrong = parse(include_str!("../benchmarks/wrong_balance.phy")).unwrap();
+        assert!(
+            !crate::algebra::derive(&wrong)
+                .unwrap()
+                .contains("balance residual = 0\n")
+        );
+    }
+
     #[test]
     fn check_rates() {
         let src = include_str!("../examples/oscillator.phy");

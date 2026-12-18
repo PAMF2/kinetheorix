@@ -1,0 +1,13 @@
+set mass = 1*kg
+set stiff = 1*Hz^2
+set beta = 1*Hz^2/m^2
+set r0 = 1*m
+set r1 = -1*m
+set r2 = 0*m
+set r3 = 0*m
+set v0 = 1*m/s
+set v1 = 0*m/s
+set v2 = 0*m/s
+set v3 = -1*m/s
+step 0.0001*s
+steps 10

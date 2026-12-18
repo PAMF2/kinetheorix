@@ -1,0 +1,6 @@
+# Right dimension, wrong direction of flow.
+state x = m
+state velocity = m/s
+rate x = velocity
+rate velocity = 0*m*Hz^2
+balance x == -velocity

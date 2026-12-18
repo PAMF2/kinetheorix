@@ -1,0 +1,116 @@
+[
+  [
+    "Get started",
+    "learn",
+    "Overview",
+    "Choose a path through the physics language, from checking a unit to submitting a machine-checked proof."
+  ],
+  [
+    "Get started",
+    "install",
+    "Installation",
+    "Build the compiler first. Add Lean when you are ready to verify a theorem."
+  ],
+  [
+    "Get started",
+    "quickstart",
+    "Quickstart",
+    "Derive a conservation law for an ideal spring and check it with Lean."
+  ],
+  [
+    "Model physics",
+    "units",
+    "Quantities and units",
+    "Calculate with SI units and catch an invalid expression before it runs."
+  ],
+  [
+    "Model physics",
+    "dynamics",
+    "Dynamics and simulation",
+    "Turn a system of differential equations into a numerical trajectory."
+  ],
+  [
+    "Model physics",
+    "symmetry",
+    "Noether symmetries",
+    "Derive angular momentum from rotational symmetry, then break that symmetry."
+  ],
+  [
+    "Model physics",
+    "tensors",
+    "Vectors and tensors",
+    "Represent Cartesian components, contractions and periodic wave models."
+  ],
+  [
+    "Model physics",
+    "transport",
+    "Energy transport",
+    "Prove an exact rate of change for the energy current of a four-site nonlinear chain."
+  ],
+  [
+    "Prove results",
+    "theorems",
+    "Write a theorem",
+    "State exactly what follows from your assumptions and reuse the result."
+  ],
+  [
+    "Prove results",
+    "tactics",
+    "Choose a tactic",
+    "Pick a proof strategy from the shape of the goal."
+  ],
+  [
+    "Prove results",
+    "verification",
+    "Inspect a Lean proof",
+    "Read the generated proposition and understand what the checker guarantees."
+  ],
+  [
+    "Experiments & AI",
+    "experiments",
+    "Analyze measurements",
+    "Estimate gravity from a pendulum, then generate an experiment from CSV."
+  ],
+  [
+    "Experiments & AI",
+    "ai",
+    "AI proof loop",
+    "Use a local generator to propose proof steps, learn from diagnostics and replay accepted proofs."
+  ],
+  [
+    "Community",
+    "solutions",
+    "Submit a solution",
+    "Check a proof against a fixed goal and send it for review."
+  ],
+  [
+    "Community",
+    "authoring",
+    "Create a challenge",
+    "Publish a practice exercise or propose a research question with a clear acceptance criterion."
+  ],
+  [
+    "Reference",
+    "reference",
+    "CLI reference",
+    "Look up commands, required inputs, output formats and tool dependencies."
+  ],
+  [
+    "Reference",
+    "syntax",
+    "Language syntax",
+    "Find declarations, supported operations and file conventions."
+  ],
+  [
+    "Reference",
+    "examples",
+    "Example library",
+    "Browse runnable programs by subject and inspect their source."
+  ],
+  [
+    "Reference",
+    "troubleshooting",
+    "Troubleshooting",
+    "Reproduce common failures and isolate the step that needs attention."
+  ]
+]

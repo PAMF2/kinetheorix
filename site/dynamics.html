@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dynamics and simulation · Kinetheorix Docs</title>
+<meta name="description" content="Turn a system of differential equations into a numerical trajectory.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html" aria-current="page">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Model physics
+<a class="md" href="dynamics.md" download>↓ Markdown</a></div>
+<h1>Dynamics and simulation</h1><p class="lead">Turn a system of differential equations into a numerical trajectory.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#specify-the-state">Specify the state</a><a href="#choose-initial-conditions">Choose initial conditions</a><a href="#run-the-solver">Run the solver</a><a href="#check-convergence">Check convergence</a></details>
+<h2 id="specify-the-state">Specify the state</h2>
+<p>A <code>symbol</code> remains constant. A <code>state</code> evolves. Supply one <code>rate</code> per state, in units of that state divided by seconds. Use <code>observe</code> to record a quantity or <code>conserve</code> to propose a theorem.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/spring.phy">examples/spring.phy</a></p>
+<pre><code class="language-phy"># Isolated linear spring, angular frequency omega
+symbol mass=kg
+symbol omega=Hz
+state x=m
+state v=m/s
+rate x=v
+rate v=-omega^2*x
+conserve mass*(v^2+omega^2*x^2)/2
+</code></pre>
+<h2 id="choose-initial-conditions">Choose initial conditions</h2>
+<p>Keep numerical inputs in a separate scenario. The following file starts the spring one meter from equilibrium and at rest.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/scenarios/spring.txt">scenarios/spring.txt</a></p>
+<pre><code class="language-txt">set mass=2*kg
+set omega=1*Hz
+set x=1*m
+set v=0*m/s
+step 0.01*s
+steps 1000
+</code></pre>
+<h2 id="run-the-solver">Run the solver</h2>
+<pre><code class="language-sh">cargo run -- simulate examples/spring.phy scenarios/spring.txt &gt; spring.csv
+</code></pre>
+<p>The fixed-step fourth-order Runge–Kutta solver writes the initial sample and one row per step. Expect 1,001 samples over ten seconds. The first data row is shown below.</p>
+<pre><code class="language-text">time [s],x [m],v [m s^-1],candidate [kg m^2 s^-2],change
+0,1,0,1,0
+</code></pre>
+<p>The fourth column starts at one joule. The last column is the signed change since time zero. State columns follow the order of rate declarations.</p>
+<h2 id="check-convergence">Check convergence</h2>
+<p>Repeat the run with <code>step 0.005*s</code> and <code>steps 2000</code>. Compare both runs at the same physical times against <code>x(t) = cos(t)</code> in meters. A smaller step should reduce the error until rounding dominates. See <a href="https://github.com/PAMF2/kinetheorix/tree/main/benchmarks">the benchmark methodology</a> for the automated check.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/dynamics.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20dynamics">Report an issue ↗</a></div>
+<div class="pager"><a href="units.html"><span>← Previous</span>Quantities and units</a><a href="symmetry.html"><span>Next →</span>Noether symmetries</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#specify-the-state">Specify the state</a><a href="#choose-initial-conditions">Choose initial conditions</a><a href="#run-the-solver">Run the solver</a><a href="#check-convergence">Check convergence</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

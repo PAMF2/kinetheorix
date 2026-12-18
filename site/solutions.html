@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Submit a solution · Kinetheorix Docs</title>
+<meta name="description" content="Check a proof against a fixed goal and send it for review.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html" aria-current="page">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Community
+<a class="md" href="solutions.md" download>↓ Markdown</a></div>
+<h1>Submit a solution</h1><p class="lead">Check a proof against a fixed goal and send it for review.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#pick-a-fixed-goal">Pick a fixed goal</a><a href="#write-a-solution">Write a solution</a><a href="#submit-a-pull-request">Submit a pull request</a><a href="#built-in-examples">Built-in examples</a></details>
+<h2 id="pick-a-fixed-goal">Pick a fixed goal</h2>
+<p>Choose a practice exercise in <a href="challenges.html">Challenges</a>. The collision problem asks you to expand a kinetic energy identity.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/challenges/community/collision/goal.phy">challenges/community/collision/goal.phy</a></p>
+<pre><code class="language-phy">theorem kineticSplit
+symbol mass = kg
+symbol u = m/s
+symbol v = m/s
+goal 2*mass*(u^2+v^2) == mass*(u+v)^2+mass*(u-v)^2
+</code></pre>
+<pre><code class="language-sh">cargo run -- challenge challenges/community/collision/goal.phy --lean
+</code></pre>
+<p>The output defines a proposition. A successful compilation at this stage means the question is well formed.</p>
+<h2 id="write-a-solution">Write a solution</h2>
+<p>Save the following as <code>my.phy</code>. The submission contains only proof steps.</p>
+<pre><code class="language-phy">finish by ring
+</code></pre>
+<pre><code class="language-sh">cargo run -- challenge challenges/community/collision/goal.phy my.phy
+cargo run -- challenge challenges/community/collision/goal.phy my.phy --lean
+</code></pre>
+<p>Look for <code>Verified by Lean 4</code> in the first output. The second prints the complete Lean source. A solution may contain <code>have</code> and <code>use</code> before one final <code>finish by TACTIC</code>. Adding assumptions or replacing the goal is rejected.</p>
+<h2 id="submit-a-pull-request">Submit a pull request</h2>
+<ol>
+<li>Fork the <a href="https://github.com/PAMF2/kinetheorix">repository</a> and create a branch.</li>
+<li>Place your proof at <code>challenges/community/SLUG/solutions/HANDLE.phy</code>. Keep the original statement unchanged.</li>
+<li>Regenerate the catalogue and verify all community solutions.</li>
+</ol>
+<pre><code class="language-sh">cargo build --locked --release
+python tools/catalog.py
+python tools/catalog.py --verify
+</code></pre>
+<p>Commit your solution and <code>site/catalog.js</code>. Explain the argument, verification commands and any AI assistance in your pull request. Reviewers check whether assumptions and formalization make physical sense.</p>
+<h2 id="built-in-examples">Built-in examples</h2>
+<p>Use <code>cargo run -- challenge</code> to list the built-in IDs. They have shorter commands and their example solutions live in <code>challenges/solutions</code>.</p>
+<pre><code class="language-sh">cargo run -- challenge gap
+cargo run -- challenge gap challenges/solutions/gap.phy
+</code></pre>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/solutions.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20solutions">Report an issue ↗</a></div>
+<div class="pager"><a href="ai.html"><span>← Previous</span>AI proof loop</a><a href="authoring.html"><span>Next →</span>Create a challenge</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#pick-a-fixed-goal">Pick a fixed goal</a><a href="#write-a-solution">Write a solution</a><a href="#submit-a-pull-request">Submit a pull request</a><a href="#built-in-examples">Built-in examples</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

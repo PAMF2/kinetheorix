@@ -1,0 +1,26 @@
+# SI witness with zero total extension and zero total momentum.
+theorem currentSlope
+symbol mass = kg
+symbol beta = Hz^2/m^2
+symbol r0 = m
+symbol r1 = m
+symbol r2 = m
+symbol r3 = m
+symbol v0 = m/s
+symbol v1 = m/s
+symbol v2 = m/s
+symbol v3 = m/s
+assume mass == 1*kg
+assume beta*m^2 == 1*Hz^2
+assume r0 == 1*m
+assume r1 == -1*m
+assume r2 == 0*m
+assume r3 == 0*m
+assume v0 == 1*m*Hz
+assume v1 == 0*m*Hz
+assume v2 == 0*m*Hz
+assume v3 == -1*m*Hz
+have r0+r1+r2+r3 == 0*m by linarith
+have mass*(v0+v1+v2+v3) == 0*kg*m*Hz by grind
+prove -3*mass*beta*(r0^2*(v1^2-v0^2)+r1^2*(v2^2-v1^2)+r2^2*(v3^2-v2^2)+r3^2*(v0^2-v3^2))/2 == 3*W*Hz/2 by grind
+end

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Troubleshooting · Kinetheorix Docs</title>
+<meta name="description" content="Reproduce common failures and isolate the step that needs attention.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="">Documentation</a>
+<a href="reference.html" class="active">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html" aria-current="page">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Reference
+<a class="md" href="troubleshooting.md" download>↓ Markdown</a></div>
+<h1>Troubleshooting</h1><p class="lead">Reproduce common failures and isolate the step that needs attention.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#missing-tools">Missing tools</a><a href="#incompatible-dimensions">Incompatible dimensions</a><a href="#division-requires-a-positive-integer">Division requires a positive integer</a><a href="#broken-symmetry">Broken symmetry</a><a href="#unsolved-goals">Unsolved goals</a><a href="#invalid-submission">Invalid submission</a><a href="#csv-errors">CSV errors</a></details>
+<h2 id="missing-tools">Missing tools</h2>
+<p>Run the following in the repository root.</p>
+<pre><code class="language-sh">cargo --version
+lake --version
+lake env lean --version
+</code></pre>
+<p>If Cargo is unavailable, install Rust and reopen the terminal. If Lake is missing, install Elan. If Lean reports an unknown module, fetch the <a href="install.html#set-up-lean">pinned cache</a> and run <code>lake build PhysicsLib</code>.</p>
+<h2 id="incompatible-dimensions">Incompatible dimensions</h2>
+<pre><code class="language-sh">cargo run -- check examples/invalid.phy
+</code></pre>
+<p><code>line 3: incompatible dimensions m and s</code> means addition was attempted between a length and a duration. If calculating a speed, divide the quantities instead.</p>
+<h2 id="division-requires-a-positive-integer">Division requires a positive integer</h2>
+<p>In a real polynomial proof, <code>m/s</code> is valid in a unit declaration, but <code>0*m/s</code> divides a symbolic expression by a unit. Write <code>0*m*Hz</code> to give zero the same dimension without symbolic division. Multiplying through a physical denominator can introduce extra solutions when it is zero. State the necessary assumptions.</p>
+<h2 id="broken-symmetry">Broken symmetry</h2>
+<pre><code class="language-sh">cargo run -- derive benchmarks/broken_rotation.phy
+</code></pre>
+<p>The diagnostic names a nonzero first variation. Compare both stiffness coefficients and the corresponding accelerations with the <a href="symmetry.html">symmetric model</a>. A broken symmetry can be the correct physical outcome.</p>
+<h2 id="unsolved-goals">Unsolved goals</h2>
+<pre><code class="language-sh">cargo run -- derive examples/wrong_energy.phy
+</code></pre>
+<p>The residual is <code>-gravity*mass*speed</code>. This candidate fails to cancel the change in potential energy. Compare it with <code>examples/gravity_energy.phy</code>. When a residual is zero but Lean still fails, inspect the generated source and any unmet premises.</p>
+<h2 id="invalid-submission">Invalid submission</h2>
+<p>If the compiler expects <code>have</code>, <code>use</code> or <code>finish</code>, check whether you copied the statement into the solution. Keep the goal in a separate file. Follow the <a href="solutions.html">collision walkthrough</a>.</p>
+<h2 id="csv-errors">CSV errors</h2>
+<p>Check for duplicate headers, inconsistent column counts, missing values, nonpositive constrained values or fractional counts. Compare your first few rows with the <a href="experiments.html">pendulum example</a>.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/troubleshooting.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20troubleshooting">Report an issue ↗</a></div>
+<div class="pager"><a href="examples.html"><span>← Previous</span>Example library</a><span></span></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#missing-tools">Missing tools</a><a href="#incompatible-dimensions">Incompatible dimensions</a><a href="#division-requires-a-positive-integer">Division requires a positive integer</a><a href="#broken-symmetry">Broken symmetry</a><a href="#unsolved-goals">Unsolved goals</a><a href="#invalid-submission">Invalid submission</a><a href="#csv-errors">CSV errors</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

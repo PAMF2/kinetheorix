@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quickstart · Kinetheorix Docs</title>
+<meta name="description" content="Derive a conservation law for an ideal spring and check it with Lean.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html" aria-current="page">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Get started
+<a class="md" href="quickstart.md" download>↓ Markdown</a></div>
+<h1>Quickstart</h1><p class="lead">Derive a conservation law for an ideal spring and check it with Lean.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#1-read-the-model">1. Read the model</a><a href="#2-check-the-derivative">2. Check the derivative</a><a href="#3-verify-the-claim">3. Verify the claim</a><a href="#4-try-to-break-it">4. Try to break it</a></details>
+<h2 id="1-read-the-model">1. Read the model</h2>
+<p>Open <code>examples/spring.phy</code>. The mass and angular frequency stay fixed. Position changes at velocity <code>v</code> and the restoring acceleration points toward the origin.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/spring.phy">examples/spring.phy</a></p>
+<pre><code class="language-phy"># Isolated linear spring, angular frequency omega
+symbol mass=kg
+symbol omega=Hz
+state x=m
+state v=m/s
+rate x=v
+rate v=-omega^2*x
+conserve mass*(v^2+omega^2*x^2)/2
+</code></pre>
+<p>The final line proposes the sum of kinetic and potential energy. The model assumes an ideal linear spring without damping or external forces.</p>
+<h2 id="2-check-the-derivative">2. Check the derivative</h2>
+<p>After <a href="install.html">installation</a>, run these commands in the project root.</p>
+<pre><code class="language-sh">cargo run -- check examples/spring.phy
+cargo run -- derive examples/spring.phy
+</code></pre>
+<pre><code class="language-text">partial Q / partial x = mass*omega^2*x
+partial Q / partial v = mass*v
+dQ/dt = 0 [kg m^2 s^-3]
+</code></pre>
+<p>The compiler multiplies the first partial derivative by velocity and the second by acceleration. The two terms cancel. The derivative has units of power.</p>
+<h2 id="3-verify-the-claim">3. Verify the claim</h2>
+<pre><code class="language-sh">cargo run -- lean examples/spring.phy
+cargo run -- prove examples/spring.phy
+</code></pre>
+<p>The first command prints the generated source. The second runs Lean. A successful check ends with the following report.</p>
+<pre><code class="language-text">'conserved' depends on axioms: [propext, Classical.choice, Quot.sound]
+Verified by Lean 4
+</code></pre>
+<h2 id="4-try-to-break-it">4. Try to break it</h2>
+<p>Copy the model into <code>scratch.phy</code> and change only the last line.</p>
+<pre><code class="language-phy">conserve mass*(2*v^2+omega^2*x^2)/2
+</code></pre>
+<pre><code class="language-sh">cargo run -- check scratch.phy
+cargo run -- derive scratch.phy
+</code></pre>
+<p>The units still agree, but the derivative now contains a nonzero term. Restore the original coefficient, then <a href="dynamics.html">run a simulation</a> or <a href="verification.html">inspect the proof</a>.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/quickstart.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20quickstart">Report an issue ↗</a></div>
+<div class="pager"><a href="install.html"><span>← Previous</span>Installation</a><a href="units.html"><span>Next →</span>Quantities and units</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#1-read-the-model">1. Read the model</a><a href="#2-check-the-derivative">2. Check the derivative</a><a href="#3-verify-the-claim">3. Verify the claim</a><a href="#4-try-to-break-it">4. Try to break it</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>

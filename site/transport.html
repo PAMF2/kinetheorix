@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy transport · Kinetheorix Docs</title>
+<meta name="description" content="Prove an exact rate of change for the energy current of a four-site nonlinear chain.">
+<link rel="stylesheet" href="docs.css">
+<script defer src="search-index.js"></script><script defer src="docs.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header>
+<div class="row">
+<a class="logo" href="index.html"><i>✳</i> Kinetheorix <span>Docs</span></a>
+<button id="search" aria-haspopup="dialog"><span>⌕ &nbsp; Search docs</span><kbd>Ctrl K</kbd></button>
+<a class="github" href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a>
+<button id="theme" aria-label="Toggle color theme">◐</button>
+<button id="menu" aria-expanded="false" aria-controls="topics">Topics ☰</button>
+</div>
+<nav aria-label="Sections">
+<a href="learn.html" class="active">Documentation</a>
+<a href="reference.html" class="">Reference</a>
+<a href="examples.html">Examples</a><a href="challenges.html">Challenges</a>
+</nav>
+</header>
+<div class="layout">
+<aside id="topics" aria-label="Documentation topics"><h3>Get started</h3>
+<a href="learn.html">Overview</a>
+<a href="install.html">Installation</a>
+<a href="quickstart.html">Quickstart</a>
+<h3>Model physics</h3>
+<a href="units.html">Quantities and units</a>
+<a href="dynamics.html">Dynamics and simulation</a>
+<a href="symmetry.html">Noether symmetries</a>
+<a href="tensors.html">Vectors and tensors</a>
+<a href="transport.html" aria-current="page">Energy transport</a>
+<h3>Prove results</h3>
+<a href="theorems.html">Write a theorem</a>
+<a href="tactics.html">Choose a tactic</a>
+<a href="verification.html">Inspect a Lean proof</a>
+<h3>Experiments & AI</h3>
+<a href="experiments.html">Analyze measurements</a>
+<a href="ai.html">AI proof loop</a>
+<h3>Community</h3>
+<a href="solutions.html">Submit a solution</a>
+<a href="authoring.html">Create a challenge</a>
+<h3>Reference</h3>
+<a href="reference.html">CLI reference</a>
+<a href="syntax.html">Language syntax</a>
+<a href="examples.html">Example library</a>
+<a href="troubleshooting.html">Troubleshooting</a></aside>
+<main id="content">
+<div class="crumb"><a href="learn.html">Docs</a> / Model physics
+<a class="md" href="transport.md" download>↓ Markdown</a></div>
+<h1>Energy transport</h1><p class="lead">Prove an exact rate of change for the energy current of a four-site nonlinear chain.</p>
+<details class="mobile-toc"><summary>On this page</summary><a href="#is-the-total-energy-current-constant">Is the total energy current constant?</a><a href="#define-the-model">Define the model</a><a href="#derive-the-rate">Derive the rate</a><a href="#verify-the-derivative">Verify the derivative</a><a href="#evaluate-a-witness">Evaluate a witness</a><a href="#compare-with-simulation">Compare with simulation</a><a href="#what-remains-open">What remains open</a></details>
+<h2 id="is-the-total-energy-current-constant">Is the total energy current constant?</h2>
+<p>For a four-site Fermi–Pasta–Ulam–Tsingou (FPUT) ring, <strong>the answer depends on the interaction</strong>. With harmonic springs the sum of bond currents stays constant. Adding a quartic term to the potential permits this sum to change even at zero total momentum. We check the derivative and one exact initial state below.</p>
+<p>Energy is what the system stores. Current measures how quickly energy crosses bonds. Conservation of the first does not require the second to stay fixed.</p>
+<h2 id="define-the-model">Define the model</h2>
+<p>Index sites cyclically from 0 through 3. Let rᵢ be the extension of bond i and vᵢ the velocity of mass i. Write f(r) = k r + β r³ for force per unit mass. Both k and β are mass-normalized. The equations are</p>
+<ul>
+<li>rᵢ′ = vᵢ₊₁ − vᵢ</li>
+<li>vᵢ′ = f(rᵢ) − f(rᵢ₋₁)</li>
+</ul>
+<p>Split each bond's potential energy equally between its endpoints. The resulting sum of directed bond currents is <strong>J = −(m/2) Σᵢ (vᵢ + vᵢ₊₁) f(rᵢ)</strong>. We use the sum, without dividing by four.</p>
+<h2 id="derive-the-rate">Derive the rate</h2>
+<p>Differentiating J gives two sums. In the acceleration term, products of neighboring forces cancel in pairs around the ring. The remaining term uses f′(r) = k + 3βr². Its part proportional to k telescopes, leaving the exact law</p>
+<blockquote>
+<p><strong>J′ = −(3mβ/2) Σᵢ rᵢ² (vᵢ₊₁² − vᵢ²)</strong></p>
+</blockquote>
+<p>Setting β to zero makes the derivative vanish at all times. For a nonlinear spring the remaining terms need not cancel.</p>
+<h2 id="verify-the-derivative">Verify the derivative</h2>
+<p>The declaration <code>balance Q == R</code> asks Lean to verify that the derivative of Q is R. It checks a rate of change, whereas <code>conserve Q</code> asks for equality at arbitrary times. R must have the dimensions of Q divided by time.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/fput_current.phy">examples/fput_current.phy</a></p>
+<pre><code class="language-phy"># Four equal masses. ri is the extension from site i to site i+1.
+# stiff and beta are coefficients per unit mass.
+symbol mass = kg
+symbol stiff = Hz^2
+symbol beta = Hz^2/m^2
+state r0 = m
+state v0 = m/s
+state r1 = m
+state v1 = m/s
+state r2 = m
+state v2 = m/s
+state r3 = m
+state v3 = m/s
+rate r0 = v1-v0
+rate v0 = (stiff*r0+beta*r0^3)-(stiff*r3+beta*r3^3)
+rate r1 = v2-v1
+rate v1 = (stiff*r1+beta*r1^3)-(stiff*r0+beta*r0^3)
+rate r2 = v3-v2
+rate v2 = (stiff*r2+beta*r2^3)-(stiff*r1+beta*r1^3)
+rate r3 = v0-v3
+rate v3 = (stiff*r3+beta*r3^3)-(stiff*r2+beta*r2^3)
+balance -mass*((v0+v1)*(stiff*r0+beta*r0^3)+(v1+v2)*(stiff*r1+beta*r1^3)+(v2+v3)*(stiff*r2+beta*r2^3)+(v3+v0)*(stiff*r3+beta*r3^3))/2 == -3*mass*beta*(r0^2*(v1^2-v0^2)+r1^2*(v2^2-v1^2)+r2^2*(v3^2-v2^2)+r3^2*(v0^2-v3^2))/2
+</code></pre>
+<pre><code class="language-sh">cargo run -- derive examples/fput_current.phy
+cargo run -- prove examples/fput_current.phy
+</code></pre>
+<p>The symbolic calculation ends with <code>balance residual = 0</code>. This is the difference between the calculated and proposed derivatives. The derivative itself can be nonzero. Lean verifies <code>balanceLaw</code> independently using the product and power rules.</p>
+<h2 id="evaluate-a-witness">Evaluate a witness</h2>
+<p>Use extensions (1, −1, 0, 0) m and velocities (1, 0, 0, −1) m/s. Their sums vanish as required for zero net extension and momentum. Only the first bond contributes to the weighted difference of squared speeds. For m = 1 kg and β = 1 m⁻² s⁻², <strong>J′(0) = 3/2 W/s</strong>.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/fput_witness.phy">examples/fput_witness.phy</a></p>
+<pre><code class="language-phy"># SI witness with zero total extension and zero total momentum.
+theorem currentSlope
+symbol mass = kg
+symbol beta = Hz^2/m^2
+symbol r0 = m
+symbol r1 = m
+symbol r2 = m
+symbol r3 = m
+symbol v0 = m/s
+symbol v1 = m/s
+symbol v2 = m/s
+symbol v3 = m/s
+assume mass == 1*kg
+assume beta*m^2 == 1*Hz^2
+assume r0 == 1*m
+assume r1 == -1*m
+assume r2 == 0*m
+assume r3 == 0*m
+assume v0 == 1*m*Hz
+assume v1 == 0*m*Hz
+assume v2 == 0*m*Hz
+assume v3 == -1*m*Hz
+have r0+r1+r2+r3 == 0*m by linarith
+have mass*(v0+v1+v2+v3) == 0*kg*m*Hz by grind
+prove -3*mass*beta*(r0^2*(v1^2-v0^2)+r1^2*(v2^2-v1^2)+r2^2*(v3^2-v2^2)+r3^2*(v0^2-v3^2))/2 == 3*W*Hz/2 by grind
+end
+</code></pre>
+<pre><code class="language-sh">cargo run -- prove examples/fput_witness.phy
+</code></pre>
+<p>Lean checks the rate expression at this state. A regression test checks that the expression in the witness is identical to the right side of the balance law. The two checks are separate. They assume a differentiable solution passing through the specified state and do not construct that solution.</p>
+<h2 id="compare-with-simulation">Compare with simulation</h2>
+<pre><code class="language-sh">cargo run -- simulate examples/fput_current.phy scenarios/fput.txt
+</code></pre>
+<p>Read the current from the candidate column. With step h = 0.0001 s, the initial current is −1 W. Use the first three samples to estimate the slope.</p>
+<pre><code class="language-text">J'(0) ≈ (−3 J(0) + 4 J(h) − J(2h)) / (2h)
+</code></pre>
+<p>The numerical benchmark checks the estimate against 1.5 W/s within 0.000001 W/s. For a negative control, <code>cargo run -- prove benchmarks/wrong_balance.phy</code> deliberately reverses a velocity sign in a simpler model. The units still match and Lean rejects the derivative.</p>
+<h2 id="what-remains-open">What remains open</h2>
+<p>The <a href="challenges.html#fput">research challenge</a> asks how thermal conductivity scales with system size in a symmetric chain. The <a href="https://arxiv.org/abs/2602.15512">transport review</a> discusses evidence for an exponent of 2/5. A finite ring and one instant do not control a large-system limit or the long-time decay of current correlations.</p>
+<div class="edit"><a href="https://github.com/PAMF2/kinetheorix/edit/main/docs/guide/transport.md">Edit this page ↗</a>
+<a href="https://github.com/PAMF2/kinetheorix/issues/new?title=Docs%20-%20transport">Report an issue ↗</a></div>
+<div class="pager"><a href="tensors.html"><span>← Previous</span>Vectors and tensors</a><a href="theorems.html"><span>Next →</span>Write a theorem</a></div>
+</main>
+<aside class="outline"><h3>On this page</h3><a href="#is-the-total-energy-current-constant">Is the total energy current constant?</a><a href="#define-the-model">Define the model</a><a href="#derive-the-rate">Derive the rate</a><a href="#verify-the-derivative">Verify the derivative</a><a href="#evaluate-a-witness">Evaluate a witness</a><a href="#compare-with-simulation">Compare with simulation</a><a href="#what-remains-open">What remains open</a><hr><a href="submit.html">Propose a challenge ↗</a></aside>
+</div>
+<dialog aria-label="Search documentation"><div class="query"><input type="search" placeholder="Search guides, commands and examples" aria-label="Search documentation"><button id="close">Esc</button></div><div id="results"></div></dialog>
+</body></html>
