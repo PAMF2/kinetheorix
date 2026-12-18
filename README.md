@@ -41,7 +41,7 @@ The first computes the symbolic time derivative of energy. The second writes a n
 | Check | Coverage |
 | --- | --- |
 | Dimensional analysis | 350 equivalent expressions and 350 invalid mutations |
-| Lean 4 | 19 generated theorems in 17 programs and three negative controls |
+| Lean 4 | 20 generated theorems in 18 programs and three negative controls |
 | Numerical accuracy | Five RK4 refinements against the exact solution |
 | Experimental data | 100 historical speed-of-light measurements |
 
@@ -86,6 +86,20 @@ lake env lean target/Dimensions.lean
 ```
 
 [Read the formal assumptions](docs/physics.md) or explore [translation](examples/noether_translation.phy), [coupled energy](examples/coupled_energy.phy), [3D precession](examples/precession.phy) and [tensor rotation](examples/rotating_tensor.phy).
+
+## Follow a wave around a ring
+
+A single line, [`wave_ring 4`](examples/wave_ring.phy), expands to four equal masses coupled by springs. The last spring connects site 3 to site 0. Try a standing wave with two stationary nodes.
+
+```bash
+cargo run -- simulate examples/wave_ring.phy scenarios/wave_ring.txt
+cargo run -- derive examples/wave_ring.phy
+cargo run -- prove examples/wave_ring.phy
+```
+
+The compiler accepts a standalone `wave_ring N` with 3 to 8 sites. Set `mass` in kg, `omega` (the square root of stiffness divided by mass) in inverse seconds, and each displacement and velocity pair `q0`, `v0` through site N-1 in SI units. The proof checks total energy conservation in continuous time.
+
+For a continuous string, [waveBalance](PhysicsLib/Wave.lean) proves a separate local result. The time derivative of energy density plus the spatial derivative of energy flux vanishes wherever the velocity and strain satisfy the string equations. The library makes no claim that the discrete chain converges to the string.
 
 ## Run a virtual experiment
 

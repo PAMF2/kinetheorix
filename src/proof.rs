@@ -21,6 +21,7 @@ pub fn translate(source: &str) -> Result<String, String> {
                 "state"
                     | "conserve"
                     | "rate"
+                    | "wave_ring"
                     | "vector2"
                     | "vector3"
                     | "tensor2"

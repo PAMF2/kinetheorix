@@ -1,0 +1,12 @@
+set mass = 1*kg
+set omega = 1*Hz
+set q0 = 1*m
+set q1 = 0*m
+set q2 = -1*m
+set q3 = 0*m
+set v0 = 0*m/s
+set v1 = 0*m/s
+set v2 = 0*m/s
+set v3 = 0*m/s
+step 0.01*s
+steps 1000

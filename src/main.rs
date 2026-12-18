@@ -16,6 +16,7 @@ mod dynamics;
 mod physlean;
 mod proof;
 mod vectors;
+mod wave;
 fn symbols(one: &str) -> Symbols {
     let mut vars = Symbols::new();
     for (i, name) in BASE.iter().enumerate() {
@@ -141,6 +142,7 @@ fn run() -> Result<(), String> {
                     "theorem"
                         | "state"
                         | "symbol"
+                        | "wave_ring"
                         | "vector2"
                         | "vector3"
                         | "tensor2"

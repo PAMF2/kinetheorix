@@ -23,6 +23,15 @@ pub fn translate(source: &str) -> Result<String, String> {
 }
 
 pub fn parse(source: &str) -> Result<Model, String> {
+    if source
+        .trim_start_matches('\u{feff}')
+        .lines()
+        .flat_map(crate::ast::lex)
+        .next()
+        == Some("wave_ring")
+    {
+        return parse(&crate::wave::expand(source.trim_start_matches('\u{feff}'))?);
+    }
     let normalized;
     let source = source.trim_start_matches('\u{feff}');
     let source = if source.lines().any(|l| {
