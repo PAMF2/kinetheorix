@@ -1,4 +1,4 @@
-//! Generate a specialization of PhysicsLib.noether for an explicit point symmetry.
+//! Generate a specialization of Kinetheorix.noether for an explicit point symmetry.
 use crate::{
     ast::{Expr, Mode},
     dynamics::Model,
