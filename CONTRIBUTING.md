@@ -1,0 +1,23 @@
+# Contributing to Kinetheorix
+
+Use English for code comments, diagnostics, examples, documentation, benchmark reports, commit messages and pull requests.
+
+## A physics contribution
+
+1. State the units, assumptions and domain of validity. Give a reference solution or a source for measurements.
+2. Add a small runnable program in `examples/`. Include an adversarial case such as a missing premise, wrong sign or inconsistent unit.
+3. For formal claims, inspect `cargo run -- lean examples/your_model.phy`. Confirm that the generated theorem says what the physics requires. Check it with `prove`. Only verified declarations belong in the theorem count.
+4. For a numerical change, state a tolerance and compare with an independent calculation. Report step size and units. Keep machine-dependent latency separate from correctness.
+5. For experimental data, document provenance, encoding, any transformations and limitations. Keep personal measurements and notes local unless they are intentionally shared.
+
+## Before opening a pull request
+
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+python benchmarks/run.py
+python benchmarks/run.py --proofs
+```
+
+The last command requires the [Lean setup](README.md#conservation-laws-over-the-reals). See [benchmark methodology](benchmarks/README.md). If something fails, include the command, expected result and a minimal example.

@@ -14,7 +14,7 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: python benchmarks/run.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: numerical-${{ matrix.os }}
           path: target/benchmarks.json
@@ -33,7 +33,7 @@ jobs:
           lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity
       - name: Check theorem files and negative controls
         run: python benchmarks/run.py --proofs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: lean-proofs
           path: |

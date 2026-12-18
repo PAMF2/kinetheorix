@@ -1,0 +1,93 @@
+{
+  "os": "Linux",
+  "arch": "x86_64",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "proofs": {
+    "work": {
+      "verified": [
+        "physical_identity"
+      ],
+      "elapsed_ms": 273.836329
+    },
+    "impulse": {
+      "verified": [
+        "physical_identity"
+      ],
+      "elapsed_ms": 279.170857
+    },
+    "boost": {
+      "verified": [
+        "physical_identity"
+      ],
+      "elapsed_ms": 1914.149369
+    },
+    "gravity_energy": {
+      "verified": [
+        "conserved"
+      ],
+      "elapsed_ms": 2168.899502
+    },
+    "angular": {
+      "verified": [
+        "conserved"
+      ],
+      "elapsed_ms": 2162.86525
+    },
+    "quantum": {
+      "verified": [
+        "conserved"
+      ],
+      "elapsed_ms": 2114.232153
+    },
+    "oscillator": {
+      "verified": [
+        "conserved"
+      ],
+      "elapsed_ms": 2320.706556
+    },
+    "spring": {
+      "verified": [
+        "conserved"
+      ],
+      "elapsed_ms": 2221.138081
+    },
+    "lagrange": {
+      "verified": [
+        "conserved"
+      ],
+      "elapsed_ms": 2251.475944
+    },
+    "mechanics": {
+      "verified": [
+        "ktx_difference",
+        "ktx_workEnergy"
+      ],
+      "elapsed_ms": 2031.800601
+    },
+    "pendulum_theory": {
+      "verified": [
+        "ktx_elapsedGravity"
+      ],
+      "elapsed_ms": 1900.470184
+    },
+    "total_energy": {
+      "verified": [
+        "ktx_kineticNonnegative",
+        "ktx_totalEnergyFloor"
+      ],
+      "elapsed_ms": 2201.173269
+    },
+    "examples/false.phy": {
+      "rejected": true,
+      "elapsed_ms": 235.88633
+    },
+    "examples/wrong_energy.phy": {
+      "rejected": true,
+      "elapsed_ms": 2198.872917
+    },
+    "benchmarks/false_step.phy": {
+      "rejected": true,
+      "elapsed_ms": 1853.912108
+    }
+  }
+}
