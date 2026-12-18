@@ -21,7 +21,7 @@ Every push and pull request runs the first suite on Windows and Linux. The Linux
 
 The 700 dimensional checks are generated regression cases, not 700 independent physics theorems. The theorem suite tests known examples, not discovery of new physics. It measures the Kinetheorix pipeline, not performance relative to Lean itself.
 
-The proof job separately audits six library results and seven SI round trips for the rotation model. The numerical job checks every sample of a 1,000-step orbit against angular momentum 2 (absolute error below 1e-9 in SI units). A second oscillator with unequal stiffness must fail the symbolic symmetry check.
+The proof job separately audits nine library results and seven SI round trips for the rotation model. The numerical job checks every sample of a 1,000-step orbit against angular momentum 2 (absolute error below 1e-9 in SI units). A second oscillator with unequal stiffness must fail the symbolic symmetry check.
 
 The four-site wave test samples 1,001 times over ten seconds. With unit mass and coupling frequency, the exact displacements in meters are (a, 0, -a, 0) where a = cos(sqrt(2) t). Every position must be within 1e-8 m and total energy within 1e-9 J of 2 J.
 

@@ -31,6 +31,7 @@ jobs:
       - name: Fetch the pinned Mathlib modules
         run: |
           modules=(
+            Mathlib.Analysis.Calculus.ContDiff.Basic
             Mathlib.Analysis.Calculus.MeanValue
             Mathlib.Analysis.Calculus.Deriv.Mul
             Mathlib.Analysis.Calculus.Deriv.Pow
@@ -50,7 +51,13 @@ jobs:
           done
           exit 1
       - name: Check theorem files and negative controls
-        run: python benchmarks/run.py --proofs
+        run: |
+          python benchmarks/run.py --proofs
+          python tools/catalog.py --verify
+          python tools/proof_loop.py gap --seed challenges/seeds.jsonl
+          python tools/proof_loop.py gap --attempts 1
+          python tools/proof_loop.py gap --out target/feedback-test --attempts 2 --model python tools/mock_adapter.py
+          python tools/from_csv.py data/morley.csv target/light.phy --unit Speed=1 --measure "(Speed+299000)*1000*m/s"
       - uses: actions/upload-artifact@v7
         with:
           name: lean-proofs

@@ -12,7 +12,24 @@
 
 **Kinetheorix** is an experimental language for physics. Write equations with SI units, simulate a system, analyze measurements and ask Lean 4 to verify a claim about the model.
 
-[Quick start](#try-it) · [Benchmarks](benchmarks/README.md) · [Offline lab](docs/lab.html) · [Proof examples](#build-a-proof-from-smaller-theorems)
+[Challenges](challenges/README.md) | [Quick start](#try-it) · [Benchmarks](benchmarks/README.md) · [Offline lab](docs/lab.html) · [Proof examples](#build-a-proof-from-smaller-theorems)
+
+## Community proof lab
+
+[Explore six research questions](challenges/research.json), contribute a [fixed-goal exercise](challenges/README.md) or [inspect the Lean definitions](PhysicsLib/Frontiers.lean). Solutions supply proof steps only. Lean checks the original statement and every premise. The research questions include ongoing work beyond published existence and breakdown results.
+
+After the [Lean setup](#conservation-laws-over-the-reals), try a verified solution, a feedback loop with JSONL candidates and a historical measurement comparison.
+
+```sh
+cargo build --locked --release
+cargo run -- challenge gap challenges/solutions/gap.phy
+python tools/proof_loop.py gap --seed challenges/seeds.jsonl
+cargo run -- experiment challenges/hubble.phy challenges/hubble.csv
+```
+
+Run `python -m http.server 8080 --directory site` and open [the local documentation](http://localhost:8080). The English site includes tutorials, a language reference, the challenge board and instructions for local model adapters. To deploy to Netlify, connect the repository and publish `site` with no build command. The generated catalogue is committed. Proposals open a public GitHub issue draft for review.
+
+## A first model
 
 A spring has a simple analytical solution, so it makes a useful test of both the mathematics and the numerical solver.
 
@@ -199,7 +216,7 @@ For **any two real times** a and b, the generated theorem states that E(a) = E(b
 The compiler builds a derivative proof from Mathlib's sum, product and constant division rules. Lean normalizes the resulting expression to zero with `ring`, then applies `is_const_of_deriv_eq_zero`. Run the following from the repository root with Git, Rust and [Elan](https://github.com/leanprover/elan) on PATH. The first run downloads the pinned Mathlib dependencies.
 
 ```sh
-lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Analysis.Normed.Field.Lemmas Mathlib.Tactic.FinCases Mathlib.Algebra.BigOperators.Fin Mathlib.Data.Fin.VecNotation
+lake exe cache get Mathlib.Analysis.Calculus.ContDiff.Basic Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Analysis.Normed.Field.Lemmas Mathlib.Tactic.FinCases Mathlib.Algebra.BigOperators.Fin Mathlib.Data.Fin.VecNotation
 lake build PhysicsLib
 cargo run -- lean examples/gravity_energy.phy
 cargo run -- prove examples/gravity_energy.phy

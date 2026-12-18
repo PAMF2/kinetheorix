@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Language reference · Kinetheorix</title><meta name="description" content="A physics language for unit-aware modeling, experiments and Lean 4 proofs. Browse research questions and contribute checked solutions.">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body>
+<header><a class="brand" href="index.html"><span>✳</span> Kinetheorix</a><nav><a  href="learn.html">Learn</a><a aria-current="page" href="reference.html">Reference</a><a  href="challenges.html">Challenges</a><a  href="ai.html">AI & data</a><a href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a></nav></header>
+<main><article><small>Reference / v0.2 dev</small><h1>Language reference</h1><p>Write UTF-8 text in <code>.phy</code> files. Use one declaration per line and <code>#</code> for comments. Identifiers start with a letter and use ASCII letters, digits and underscores. Unit names are reserved. Run commands from the project root with <code>cargo run --</code> before the command.</p>
+<h2>Command index</h2><pre>check FILE                 Check dimensions and syntax
+emit FILE                  Emit Rust for numeric expressions
+derive FILE                Compute a symbolic flow derivative
+simulate FILE SCENARIO     Write an RK4 trajectory as CSV
+experiment FILE CSV        Analyze rows, or use - for stdin
+lean FILE                  Print a generated proof
+prove FILE                 Run Lean and audit reported axioms
+physlean FILE              Export dynamics dimensions
+challenge                  List built-in exercise IDs
+challenge ID               Print a goal
+challenge ID --lean        Emit a proposition
+challenge ID PROOF         Verify a solution
+challenge ID PROOF --lean  Emit its Lean source</pre>
+<p>Replace ID with a path ending in .phy for a community goal. Compilation or verification errors return a nonzero status. Emitting source alone never checks a proof.</p>
+<h2>Quantities and expressions</h2><p>Base units are kg, m, s, A, K, mol and cd. Derived units include Hz, N, Pa, J, W, C, V, ohm, T and F. Use 1 for a dimensionless quantity. Write explicit multiplication and parentheses. Addition and subtraction require equal dimensions. Products add dimension exponents and quotients subtract them. Powers use integer exponents within the parser limits.</p>
+<pre>let distance = 12*m
+let elapsed = 3*s
+let speed = distance/elapsed
+print speed</pre>
+<p>Numeric programs generate Rust using floating-point values. Square roots need even dimension exponents. Use sin, cos and exp on dimensionless inputs. In real polynomial proofs division is restricted to positive integer literals. Use <code>0*m*Hz</code> for a zero velocity. A declaration such as <code>symbol v = m/s</code> uses the unit grammar.</p>
+<h2>Theorems and tactics</h2><p>Begin a named theorem with <code>theorem NAME</code>. Declare symbols and assumptions before any proof steps. Relations are ==, &lt;, &gt;, &lt;= and &gt;=. A <code>have</code> line proves an intermediate relation. <code>use</code> applies an earlier theorem to symbols. Append <code>by TACTIC</code> to discharge its premises. End a normal theorem with <code>prove RELATION by TACTIC</code> and <code>end</code>.</p>
+<ul><li><code>ring</code> normalizes polynomial equalities.</li><li><code>linarith</code> combines linear equalities and inequalities.</li><li><code>nlinarith</code> adds nonlinear arithmetic preprocessing.</li><li><code>positivity</code> derives signs from expression structure.</li><li><code>grind</code> combines hypotheses, equalities and arithmetic. It is the default for ordinary proof lines.</li></ul>
+<p>Exercise files end in <code>goal RELATION</code>. Solution files allow <code>have</code>, <code>use</code> and one final <code>finish by TACTIC</code>. The statement comes from the challenge. See <a href="learn.html#contribute">the full submission workflow</a>.</p>
+<h2>Motion and symmetry</h2><p>Declare constant parameters with symbol, evolving quantities with state and one derivative per state with rate. Use <code>observe</code> for a measurement or <code>conserve</code> for an invariant. The autonomous polynomial Lagrangian mode requires every coordinate and its velocity exactly once. Supply accelerations explicitly.</p>
+<pre>symmetry x = -y
+symmetry y = x
+lagrangian x vx, y vy = mass*(vx^2+vy^2-omega^2*(x^2+y^2))/2</pre>
+<p>With a position-dependent generator, the compiler checks the Euler–Lagrange equations and the first variation. It generates a Noether charge. Without a generator it proposes the energy. See the <a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/noether_rotation.phy">complete rotation model</a>.</p>
+<p>Use vector2 or vector3 with dot, and det for planar vectors. Tensor2 and tensor3 are written lowercase and represent square rank-two Cartesian arrays in row-major order. Use <code>contract Astate Bstate</code> for a double contraction. Standalone <code>wave_ring N</code> expands 3–8 equal masses into periodic nearest-neighbor dynamics.</p>
+<h2>Simulation and measurements</h2><p>Scenario files use <code>set NAME = VALUE</code> for each input, <code>step 0.01*s</code> and <code>steps 1000</code>. Fixed-step RK4 emits the initial state, later samples and signed change in the observable. Check convergence by halving the step over the same duration. A small drift is numerical evidence.</p>
+<p>Experiment files map named CSV columns with input, optional positive or count constraints and let bindings. Write one measure expression and an optional reference of matching dimensions. Use <a href="ai.html#data">the CSV guide</a> for a worked example.</p>
+<h2>Verification boundary</h2><p>The compiler checks dimensions before translating real magnitudes to Lean. The verifier accepts declarations with no axioms or only propext, Classical.choice and Quot.sound. A proof checks its emitted proposition, including all assumptions. Review the translation, units and relation to measurements separately. Native Lean files and model adapters can execute code. Only run trusted code locally.</p>
+<p><a href="https://github.com/PAMF2/kinetheorix/tree/main/examples">Browse all examples ↗</a> · <a href="https://lean-lang.org/doc/reference/latest/">Lean reference ↗</a></p></article></main>
+<footer><a class="brand" href="index.html">✳ Kinetheorix</a><a href="https://github.com/PAMF2/kinetheorix/actions">Builds & proof reports ↗</a><a href="https://github.com/PAMF2/kinetheorix/blob/main/CONTRIBUTING.md">Contribute ↗</a></footer>
+</body></html>

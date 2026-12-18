@@ -1,0 +1,108 @@
+[
+  {
+    "id": "spin-two",
+    "title": "Does the spin-2 chain stay gapped?",
+    "field": "Condensed matter",
+    "description": "For the periodic spin-2 antiferromagnetic Heisenberg chain, does a strictly positive lower bound separate the ground eigenspace from the next distinct energy for all sufficiently large even lengths?",
+    "criteria": "Prove SpinTwo.uniformGap or its negation. First check the ladder coefficients on a two-site basis and compare small spectra with exact diagonalization. The cited spin-1 result treats a different Hamiltonian.",
+    "kind": "Theory",
+    "author": "Kinetheorix",
+    "links": [
+      [
+        "Spin-1 result",
+        "https://arxiv.org/abs/2611.11049"
+      ],
+      [
+        "Numerical context",
+        "https://arxiv.org/abs/1909.02178"
+      ]
+    ]
+  },
+  {
+    "id": "flow",
+    "title": "Can an unforced periodic flow break down?",
+    "field": "Fluid dynamics",
+    "description": "For every positive viscosity and smooth divergence-free velocity on the three-torus, does a smooth global solution exist with zero forcing?",
+    "criteria": "Prove unforcedGlobal or its negation. Check the formal boundary conditions against Fefferman B. The OpenAI breakdown examples use external forcing in C and D. Start with a shear flow beyond constantFlow.",
+    "kind": "Theory",
+    "author": "Kinetheorix",
+    "links": [
+      [
+        "Fefferman, alternative B",
+        "https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf"
+      ],
+      [
+        "Forced breakdown",
+        "https://github.com/openai/NavierStokesAndEuler"
+      ]
+    ]
+  },
+  {
+    "id": "mass-gap",
+    "title": "Where does the first excitation begin?",
+    "field": "Quantum theory",
+    "description": "Can a nontrivial four-dimensional quantum Yang–Mills construction for each compact simple gauge group exclude all spectrum in an interval (0, δ) above the vacuum, with δ positive?",
+    "criteria": "Identify the physical Hamiltonian, its vacuum sector and spectrum. Derive a lower bound that survives the volume and continuum limits. The library supplies only gap and gap_iff. The existence proof explicitly leaves the mass gap out.",
+    "kind": "Theory",
+    "author": "Kinetheorix",
+    "links": [
+      [
+        "Jaffe and Witten",
+        "https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf"
+      ],
+      [
+        "Existence and matching",
+        "https://github.com/yang-mills-group/OpenAI-YM-20261104"
+      ]
+    ]
+  },
+  {
+    "id": "hubble",
+    "title": "Why do expansion rates disagree?",
+    "field": "Cosmology",
+    "description": "Can a calibration shift or a change to the cosmological model reconcile distance-ladder and early-universe estimates without degrading independent predictions?",
+    "criteria": "Reproduce the historical Planck and SH0ES comparison. Then propagate covariance and test a proposed explanation on independent data. The one-row example assumes independent Gaussian errors and uses rounded estimates in km/s/Mpc. It is not a current combined inference.",
+    "kind": "Experiment",
+    "author": "Kinetheorix",
+    "links": [
+      [
+        "Planck 2018",
+        "https://arxiv.org/abs/1807.06209"
+      ],
+      [
+        "SH0ES",
+        "https://arxiv.org/abs/2112.04510"
+      ]
+    ]
+  },
+  {
+    "id": "matter",
+    "title": "Why is there more matter than antimatter?",
+    "field": "Particle physics",
+    "description": "Which early-universe mechanism can account for the observed excess of baryons over antibaryons?",
+    "criteria": "Specify a rate model and initial conditions. Derive a relic abundance, compare with an independent estimate and identify a falsifiable laboratory prediction. Begin by checking cancellation in the symmetric limit.",
+    "kind": "Experiment",
+    "author": "Kinetheorix",
+    "links": [
+      [
+        "CERN",
+        "https://home.cern/science/physics/antimatter/"
+      ]
+    ]
+  },
+  {
+    "id": "dark-matter",
+    "title": "What could produce a xenon recoil signal?",
+    "field": "Particle physics",
+    "description": "Which dark matter scattering models remain compatible with the measured xenon recoil spectrum and known backgrounds?",
+    "criteria": "Fix a candidate mass, target response and halo assumptions. Reproduce one published exclusion point with documented uncertainties before varying the model. A bound on one candidate cannot identify all dark matter.",
+    "kind": "Experiment",
+    "author": "Kinetheorix",
+    "links": [
+      [
+        "LZ collaboration",
+        "https://lz.lbl.gov/"
+      ]
+    ]
+  }
+]

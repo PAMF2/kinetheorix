@@ -1,0 +1,8 @@
+theorem normalized
+symbol matter = 1
+symbol anti = 1
+symbol total = 1
+symbol excess = 1
+assume total == matter+anti
+assume excess == matter-anti
+goal total^2-excess^2 == 4*matter*anti

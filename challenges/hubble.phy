@@ -1,0 +1,8 @@
+# All four columns use the same numerical scale, km/s/Mpc.
+input localH = 1
+input earlyH = 1
+input localSigma = 1
+input earlySigma = 1
+positive localSigma
+positive earlySigma
+measure (localH-earlyH)/sqrt(localSigma^2+earlySigma^2)

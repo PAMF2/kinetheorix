@@ -1,0 +1,5 @@
+theorem kineticSplit
+symbol mass = kg
+symbol u = m/s
+symbol v = m/s
+goal 2*mass*(u^2+v^2) == mass*(u+v)^2+mass*(u-v)^2

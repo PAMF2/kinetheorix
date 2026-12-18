@@ -1,0 +1,10 @@
+theorem dopplerRatio
+symbol frequency = Hz
+symbol seen = Hz
+symbol waveSpeed = m/s
+symbol approach = m/s
+assume frequency > 0*Hz
+assume approach > 0*m*Hz
+assume waveSpeed > approach
+assume seen*(waveSpeed-approach) == frequency*waveSpeed
+goal seen > frequency

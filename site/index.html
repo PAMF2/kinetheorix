@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Physics with machine-checked proofs · Kinetheorix</title><meta name="description" content="A physics language for unit-aware modeling, experiments and Lean 4 proofs. Browse research questions and contribute checked solutions.">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body>
+<header><a class="brand" href="index.html"><span>✳</span> Kinetheorix</a><nav><a  href="learn.html">Learn</a><a  href="reference.html">Reference</a><a  href="challenges.html">Challenges</a><a  href="ai.html">AI & data</a><a href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a></nav></header>
+<main><section class="hero"><div><small>Open source · v0.2 dev</small><h1>Write physics.<br><em>Prove it.</em></h1><p class="intro">A language for building physical models, testing them against measurements and proving what follows from their assumptions in Lean 4.</p><div class="actions"><a class="button" href="learn.html">Start learning →</a><a href="challenges.html">Explore challenges ↗</a></div></div>
+<figure><canvas width="960" height="840" aria-label="A family of closed oscillator orbits at different phase offsets"></canvas><figcaption>Fig. 01 &nbsp; Coupled frequencies <label>Ratio <select id="ratio"><option value="3">3 : 2</option><option value="5">5 : 2</option><option value="7">7 : 2</option></select></label></figcaption></figure></section>
+<section class="split"><div><small>01 / A first theorem</small><h2>What stays constant?</h2><p>For an ideal spring, differentiating the total energy along the motion gives zero. Kinetheorix checks the units and generates a Lean theorem about every trajectory satisfying the rates.</p><a href="learn.html#spring">Check this proof →</a></div><pre><code>symbol mass = kg
+symbol omega = Hz
+state x = m
+state v = m/s
+rate x = v
+rate v = -omega^2*x
+conserve mass*(v^2 + omega^2*x^2)/2</code></pre></section>
+<section class="split"><div><small>02 / Community</small><h2>Questions worth asking.</h2><p>Start with an exercise or help translate an open physics question into a precise formal statement.</p></div><div class="links"><a href="challenges.html#spin-two">The spin-2 chain ↗</a><a href="challenges.html#flow">Unforced fluid flow ↗</a><a href="challenges.html#hubble">The Hubble tension ↗</a></div></section></main>
+<footer><a class="brand" href="index.html">✳ Kinetheorix</a><a href="https://github.com/PAMF2/kinetheorix/actions">Builds & proof reports ↗</a><a href="https://github.com/PAMF2/kinetheorix/blob/main/CONTRIBUTING.md">Contribute ↗</a></footer>
+</body></html>

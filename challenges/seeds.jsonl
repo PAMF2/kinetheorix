@@ -1,0 +1,2 @@
+{"proof":"assume 1 == 0\nfinish by grind"}
+{"proof":"use lowerBound vacuum first bound by linarith\nfinish by linarith"}

@@ -2,6 +2,10 @@
 
 Use English for code comments, diagnostics, examples, documentation, benchmark reports, commit messages and pull requests.
 
+## Challenge submissions
+
+Follow the [fixed-goal and research contribution guide](challenges/README.md). Keep statement changes separate from solution submissions. Reviewers should verify prior work, assumptions, attribution and mathematical scope before merging. Open propositions are excluded from proof counts.
+
 ## A physics contribution
 
 1. State the units, assumptions and domain of validity. Give a reference solution or a source for measurements.

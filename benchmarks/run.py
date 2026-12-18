@@ -154,7 +154,14 @@ def proofs():
     artifacts = ROOT / "target" / "lean-sources"
     artifacts.mkdir(exist_ok=True)
     subprocess.run(["lake", "build", "PhysicsLib"], cwd=ROOT, check=True, timeout=900)
-    results["library"] = audit("PhysicsLib.lean", "Kinetheorix.", 6)
+    results["library"] = audit("PhysicsLib.lean", "Kinetheorix.", 9)
+    for problem in ("gap", "asymmetry", "recoil"):
+        solution = f"challenges/solutions/{problem}.phy"
+        lean, _ = run("challenge", problem, solution, "--lean")
+        output, ms = run("challenge", problem, solution)
+        require("Verified by Lean 4" in output, output)
+        (artifacts / f"challenge_{problem}.lean").write_text(lean, encoding="utf-8")
+        results[f"challenge_{problem}"] = dict(accepted=True, elapsed_ms=ms)
     dimensions_file = artifacts / "Dimensions.lean"
     source, _ = run("physlean", "examples/noether_rotation.phy")
     dimensions_file.write_text(source, encoding="utf-8")
@@ -192,6 +199,9 @@ def main():
         with tempfile.TemporaryDirectory() as folder:
             report["dimensions"] = dimensions(Path(folder))
             report["rk4"] = numerical(Path(folder))
+        hubble, _ = run("experiment", "challenges/hubble.phy", "challenges/hubble.csv")
+        require("mean = 4.887561225 " in hubble, hubble)
+        report["historical_hubble_z"] = float(hubble.splitlines()[1].split()[2])
         report["michelson"] = measurements()
         report["rotation"] = rotation()
         report["wave_ring"] = wave_ring()

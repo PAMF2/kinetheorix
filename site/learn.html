@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn · Kinetheorix</title><meta name="description" content="A physics language for unit-aware modeling, experiments and Lean 4 proofs. Browse research questions and contribute checked solutions.">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body>
+<header><a class="brand" href="index.html"><span>✳</span> Kinetheorix</a><nav><a aria-current="page" href="learn.html">Learn</a><a  href="reference.html">Reference</a><a  href="challenges.html">Challenges</a><a  href="ai.html">AI & data</a><a href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a></nav></header>
+<main><article><small>Learn / First steps</small><h1>From an equation to a proof</h1><p class="intro">Start with a spring. Simulate one trajectory, then ask what holds for every trajectory allowed by the equations.</p>
+<div class="links"><a href="#install">01 · Install the tools</a><a href="#spring">02 · Check a model</a><a href="#lemma">03 · Write a theorem</a><a href="#contribute">04 · Publish a challenge or a proof</a></div>
+<h2 id="install">Install the tools</h2>
+<p>Install Git, <a href="https://rustup.rs/">Rust 1.88+</a> and Python 3.10+. To run proofs, install <a href="https://lean-lang.org/install/">Lean via Elan</a>. Use a terminal in the repository root. The pinned toolchain is selected there.</p>
+<pre>git clone https://github.com/PAMF2/kinetheorix.git
+cd kinetheorix
+cargo build --locked --release
+cargo test --locked</pre>
+<p>Fetch the Mathlib modules for this project. The first download can take several minutes and needs disk space. The following builds the Lean library.</p>
+<pre>lake exe cache get Mathlib.Analysis.Calculus.ContDiff.Basic Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Analysis.Normed.Field.Lemmas Mathlib.Tactic.FinCases Mathlib.Algebra.BigOperators.Fin Mathlib.Data.Fin.VecNotation
+lake build PhysicsLib</pre>
+<h2 id="spring">Check a spring</h2><p>Open <a href="https://github.com/PAMF2/kinetheorix/blob/main/examples/spring.phy">spring.phy</a>. The two rate declarations specify velocity and acceleration. The final line proposes total energy as a conserved quantity.</p>
+<pre>cargo run -- check examples/spring.phy
+cargo run -- derive examples/spring.phy
+cargo run -- simulate examples/spring.phy scenarios/spring.txt
+cargo run -- lean examples/spring.phy
+cargo run -- prove examples/spring.phy</pre>
+<p>Look for a zero derivative, small numerical drift and a final “Verified by Lean 4”. Try <code>cargo run -- prove examples/wrong_energy.phy</code>. Its dimensions check out, yet its proof fails. A failed tactic by itself cannot establish that a claim is false.</p>
+<h2 id="lemma">Write a reusable theorem</h2><p>Save the following as <code>distance.phy</code>. Its hypothesis supplies the motion model. Lean checks the algebraic consequence.</p>
+<pre>theorem distance
+symbol speed = m/s
+symbol duration = s
+symbol length = m
+assume length == speed*duration
+prove length^2 == speed^2*duration^2 by grind
+end</pre>
+<pre>cargo run -- prove distance.phy</pre>
+<p>Use <code>import distance</code> at the top of a sibling file. Inside a later theorem, <code>use distance v t x by grind</code> instantiates the earlier result and asks Lean to discharge its premise. Arguments are symbols in declaration order. Each must have the expected dimension.</p>
+<h2 id="contribute">Contribute a proof</h2><p>Choose an exercise in <a href="challenges.html">Challenges</a>. Display the fixed statement, then put only proof steps into a file named after your GitHub handle. For the collision example one line suffices.</p>
+<pre>finish by ring</pre><p>Save this as <code>my.phy</code> and run the following commands. The first emits the proposition for inspection. The second checks your proof. The last prints the complete Lean source.</p>
+<pre>cargo run -- challenge challenges/community/collision/goal.phy --lean
+cargo run -- challenge challenges/community/collision/goal.phy my.phy
+cargo run -- challenge challenges/community/collision/goal.phy my.phy --lean</pre>
+<p>For a new solution, fork the repository, create a branch and add <code>challenges/community/SLUG/solutions/HANDLE.phy</code>. Keep the original goal unchanged. For built-in examples, use the existing <code>challenges/solutions</code> path as a reference and propose alternative proofs in a pull request. Explain any AI assistance and your verification steps.</p>
+<h2>Publish a new problem</h2><p>Use the <a href="submit.html">proposal form</a> for review, or open a pull request directly. To add an exercise, create a folder such as <code>challenges/community/speed-square</code> with these two files.</p>
+<h3>info.json</h3><pre>{
+  "title": "A squared speed",
+  "field": "Mechanics",
+  "author": "your-handle",
+  "description": "Prove nonnegativity for real velocities."
+}</pre>
+<h3>goal.phy</h3><pre>theorem squareSpeed
+symbol velocity = m/s
+goal velocity^2 >= 0*m^2*Hz^2</pre>
+<p>End with exactly one goal. Leave out <code>end</code> for the final block. Earlier lemmas need full proofs. The optional solutions folder holds one submission per handle. Use lowercase letters, digits and hyphens in the slug and start with a letter.</p>
+<pre>cargo build --locked --release
+python tools/catalog.py
+python tools/catalog.py --verify</pre>
+<p>Commit the folder and <code>site/catalog.js</code>. Open a pull request. CI compiles propositions, checks submitted proofs against their goals and rejects a stale catalogue. Reviewers check that assumptions are consistent, the formalization matches the claim and existing goals are unchanged. Merged changes appear on the next deployment.</p>
+<h2>Research contributions</h2><p>Include a primary reference, prior results, scope and a concrete criterion for progress in <code>challenges/research.json</code>. For mathematics beyond the DSL, add a Lean file under PhysicsLib and import it in PhysicsLib.lean. Use a definition of type Prop for an open statement. For a proof add a theorem, its axiom report and update the audit in benchmarks/run.py. For data, document provenance, licensing, selection, units, uncertainties and a reproducible command. Maintainers review claims independently of compilation.</p>
+<p><a href="reference.html">Continue to the language reference →</a></p></article></main>
+<footer><a class="brand" href="index.html">✳ Kinetheorix</a><a href="https://github.com/PAMF2/kinetheorix/actions">Builds & proof reports ↗</a><a href="https://github.com/PAMF2/kinetheorix/blob/main/CONTRIBUTING.md">Contribute ↗</a></footer>
+</body></html>

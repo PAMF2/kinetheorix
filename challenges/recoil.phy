@@ -1,0 +1,4 @@
+theorem elasticBound
+symbol target = kg
+symbol particle = kg
+goal 4*particle*target <= (particle+target)^2

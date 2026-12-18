@@ -1,0 +1,2 @@
+use lowerBound vacuum first bound by linarith
+finish by linarith

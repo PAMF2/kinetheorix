@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI and data · Kinetheorix</title><meta name="description" content="A physics language for unit-aware modeling, experiments and Lean 4 proofs. Browse research questions and contribute checked solutions.">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body>
+<header><a class="brand" href="index.html"><span>✳</span> Kinetheorix</a><nav><a  href="learn.html">Learn</a><a  href="reference.html">Reference</a><a  href="challenges.html">Challenges</a><a aria-current="page" href="ai.html">AI & data</a><a href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a></nav></header>
+<main><article><small>Workflow / AI & data</small><h1>Generate, check, retry</h1><p class="intro">Give a generator a fixed goal. Send its proposed steps through Lean. Use the diagnostics to improve the next attempt.</p>
+<h2>Run without a model</h2><p>Complete <a href="learn.html#install">installation</a> first. This example feeds two candidates from JSON Lines. The first tries to add an assumption. The second applies a reusable lemma. Run it twice to test replay.</p>
+<pre>python tools/proof_loop.py gap --seed challenges/seeds.jsonl
+python tools/proof_loop.py gap --attempts 1</pre>
+<p>Each seed line is an object with a proof string. Supply a custom goal by replacing gap with the path to a goal.phy file. Without seeds, cached proofs or a model the tool tries five tactics. Limit search with <code>--attempts</code> from 1 to 20. Every attempt is checked again.</p>
+<h2>Connect a local model</h2><p>Pass a trusted executable and arguments after <code>--model</code>. The executable reads one JSON object from standard input and returns only .phy proof steps on standard output. An example for a locally installed model follows. Replace the model name with one you have installed.</p>
+<pre>python tools/proof_loop.py challenges/community/doppler/goal.phy --attempts 4 --out target/doppler --model ollama run YOUR_MODEL</pre>
+<p>The prompt contains instruction, statement, attempts with diagnostics and up to three prior accepted examples from the output folder. A model can propose intermediate lemmas. It cannot add assumptions through the solution grammar. Keep confidential work in separate folders. A remote adapter may transmit all prompt fields. No hosted model or training service is bundled.</p>
+<h3>Example response</h3><pre>use lowerBound vacuum first bound by linarith
+finish by linarith</pre>
+<p>Under <code>target/proof-loop</code> or the selected output folder, <code>attempts.jsonl</code> records the goal hash, statement, proof, diagnostics, generated Lean, toolchain and verdict. Accepted solutions also produce .phy and .lean files. The loop ranks prior successes by exact goal hash and uses recent examples as context. It never changes model weights. Keep failed attempts separate from accepted training examples.</p>
+<h2 id="data">Generate an experiment from CSV</h2><p>Use the included historical measurements. The Speed column stores km/s minus 299000. The generator validates your column choices, evaluates the rows and writes a new model only after the experiment succeeds. Pick an unused output path.</p>
+<pre>python tools/from_csv.py data/morley.csv target/light.phy --unit Speed=1 --measure "(Speed+299000)*1000*m/s"
+cargo run -- experiment target/light.phy data/morley.csv</pre>
+<p>Repeat --unit for each selected column. Supply numeric values already expressed in the declared units. For measured data record calibration, uncertainty and sample selection separately. Statistics do not become theorem assumptions automatically.</p>
+<h2>Reproduce a cosmology comparison</h2>
+<pre>cargo run -- experiment challenges/hubble.phy challenges/hubble.csv</pre>
+<p>The historical estimates are 73.04 ± 1.04 and 67.4 ± 0.5 km/s/Mpc. The difference divided by the quadrature sum of uncertainties gives approximately 4.888 assuming independence. This compares two published summaries. Explore the <a href="challenges.html#hubble">assumptions and sources</a>.</p></article></main>
+<footer><a class="brand" href="index.html">✳ Kinetheorix</a><a href="https://github.com/PAMF2/kinetheorix/actions">Builds & proof reports ↗</a><a href="https://github.com/PAMF2/kinetheorix/blob/main/CONTRIBUTING.md">Contribute ↗</a></footer>
+</body></html>

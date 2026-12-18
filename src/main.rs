@@ -6,6 +6,7 @@ type Symbols = HashMap<String, Quantity>;
 
 mod algebra;
 mod ast;
+mod challenge;
 mod experiment;
 mod modules;
 mod noether;
@@ -71,9 +72,31 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().collect();
     if args.len() == 2 && matches!(args[1].as_str(), "--help" | "-h") {
         println!(
-            "Kinetheorix {}\n\ncheck FILE.phy                  Check dimensions only\nemit FILE.phy                   Generate Rust\nlean FILE.phy                   Inspect Lean source\nphyslean FILE.phy               Export model dimensions to PhysLean\nprove FILE.phy                  Check with Lean 4\nderive FILE.phy                 Differentiate along the flow\nsimulate FILE.phy SCENARIO.txt  Write a numerical trajectory as CSV\nexperiment FILE.phy DATA.csv    Analyze measurements (- reads stdin)\n\nExamples:\n  kinetheorix experiment examples/michelson.phy data/morley.csv\n  kinetheorix simulate examples/projectile.phy scenarios/air.txt\n  kinetheorix prove examples/mechanics.phy",
+            "Kinetheorix {}\n\nchallenge [ID [SOLUTION.phy]]   List, inspect or prove a fixed goal\ncheck FILE.phy                  Check dimensions only\nemit FILE.phy                   Generate Rust\nlean FILE.phy                   Inspect Lean source\nphyslean FILE.phy               Export model dimensions to PhysLean\nprove FILE.phy                  Check with Lean 4\nderive FILE.phy                 Differentiate along the flow\nsimulate FILE.phy SCENARIO.txt  Write a numerical trajectory as CSV\nexperiment FILE.phy DATA.csv    Analyze measurements (- reads stdin)\n\nExamples:\n  kinetheorix experiment examples/michelson.phy data/morley.csv\n  kinetheorix simulate examples/projectile.phy scenarios/air.txt\n  kinetheorix prove examples/mechanics.phy",
             env!("CARGO_PKG_VERSION")
         );
+        return Ok(());
+    }
+    if args.get(1).is_some_and(|arg| arg == "challenge") {
+        match &args[2..] {
+            [] => {
+                for (id, _) in challenge::PROBLEMS {
+                    println!("{id}");
+                }
+            }
+            [id] => print!("{}", challenge::statement(id)?),
+            [id, flag] if flag == "--lean" => print!("{}", challenge::render(id, None)?),
+            [id, file] | [id, file, _] => {
+                let proof = fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+                let lean = challenge::compile(id, &proof)?;
+                match args.get(4).map(String::as_str) {
+                    Some("--lean") => print!("{lean}"),
+                    None => return proof::verify(&lean),
+                    _ => return Err("expected --lean".into()),
+                }
+            }
+            _ => return Err("usage: challenge [ID [SOLUTION.phy]]".into()),
+        }
         return Ok(());
     }
     if let [_, mode, path, data] = args.as_slice()

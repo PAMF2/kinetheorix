@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Propose a challenge · Kinetheorix</title><meta name="description" content="A physics language for unit-aware modeling, experiments and Lean 4 proofs. Browse research questions and contribute checked solutions.">
+<link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head><body>
+<header><a class="brand" href="index.html"><span>✳</span> Kinetheorix</a><nav><a  href="learn.html">Learn</a><a  href="reference.html">Reference</a><a aria-current="page" href="challenges.html">Challenges</a><a  href="ai.html">AI & data</a><a href="https://github.com/PAMF2/kinetheorix">GitHub ↗</a></nav></header>
+<main><article><small>Community / New proposal</small><h1>Submit a challenge</h1><p>Propose a research question, an experiment or a practice goal. A maintainer reviews the scope, sources and prior work before listing it.</p>
+<form><label>Title<input name="title" required maxlength="100"></label><label>Field<input name="field" required maxlength="60" placeholder="e.g. Condensed matter"></label><label>Type<select name="kind"><option>Theory</option><option>Experiment</option><option>Practice</option></select></label>
+<label>Precise statement<textarea name="statement" required maxlength="900" placeholder="Define the physical system, parameters, assumptions and quantifiers."></textarea></label>
+<label>What would settle it?<textarea required maxlength="550" name="criteria" placeholder="Describe a proof, a counterexample or a measurement with error bars."></textarea></label>
+<label>Current evidence and prior work<textarea name="progress" required maxlength="500"></textarea></label><label>Reference or repository URL<input type="url" name="url" required pattern="https://.+" placeholder="https://" maxlength="280"></label>
+<label>Optional .phy goal<textarea name="goal" maxlength="800" placeholder="theorem example&#10;symbol x = m&#10;goal x^2 &gt;= 0*m^2"></textarea></label>
+<p>Continue to GitHub to review and post publicly under your account. Nothing is submitted until you click Create. Keep private data out of the form. For long proofs, <a href="learn.html#contribute">open a pull request</a>.</p><button>Review on GitHub ↗</button> <button type="button" id="download">Save draft</button></form></article></main>
+<footer><a class="brand" href="index.html">✳ Kinetheorix</a><a href="https://github.com/PAMF2/kinetheorix/actions">Builds & proof reports ↗</a><a href="https://github.com/PAMF2/kinetheorix/blob/main/CONTRIBUTING.md">Contribute ↗</a></footer>
+</body></html>

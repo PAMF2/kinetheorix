@@ -1,0 +1,16 @@
+theorem lowerBound
+symbol ground = J
+symbol excited = J
+symbol delta = J
+assume delta > 0*J
+assume excited >= ground+delta
+prove excited > ground by linarith
+end
+
+theorem separated
+symbol vacuum = J
+symbol first = J
+symbol bound = J
+assume bound > 0*J
+assume first-vacuum >= bound
+goal first-vacuum > 0*J

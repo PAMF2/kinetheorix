@@ -31,18 +31,24 @@ struct Block {
     name: String,
     params: String,
     signature: Vec<Dim>,
+    premises: usize,
     hypotheses: String,
     steps: String,
     goal: Option<(String, String)>,
 }
 pub fn translate(src: &str) -> Result<String, String> {
+    render(src, false)
+}
+
+pub fn render(src: &str, statement_only: bool) -> Result<String, String> {
     let mut result = String::from(
         "import Mathlib.Analysis.Calculus.MeanValue\nimport Mathlib.Tactic.Ring\nimport Mathlib.Tactic.Linarith\nimport Mathlib.Tactic.Positivity\n\n",
     );
-    let mut library: HashMap<String, Vec<Dim>> = HashMap::new();
+    let mut library: HashMap<String, (Vec<Dim>, usize)> = HashMap::new();
     let units = symbols("1");
     let mut vars = units.clone();
     let mut b = Block::default();
+    let last = src.lines().count().saturating_sub(1);
     for (i, line) in src.lines().enumerate() {
         let tokens = ast::lex(line);
         let err = |s: String| format!("line {}: {s}", i + 1);
@@ -71,12 +77,21 @@ pub fn translate(src: &str) -> Result<String, String> {
             }
             ["assume", rest @ ..] if b.steps.is_empty() => {
                 let eq = relation(rest, &vars).map_err(err)?;
+                b.premises += 1;
                 b.hypotheses.push_str(&format!("\n    (h{i} : {eq})"))
             }
             ["use", name, args @ ..] => {
-                let dims = library
+                let (dims, premises) = library
                     .get(*name)
                     .ok_or_else(|| err("only earlier theorems are available".into()))?;
+                let (args, discharge) = match args {
+                    [
+                        rest @ ..,
+                        "by",
+                        t @ ("grind" | "linarith" | "nlinarith" | "ring" | "positivity"),
+                    ] => (rest, Some(*t)),
+                    _ => (args, None),
+                };
                 if dims.len() != args.len() {
                     return Err(err(format!("expected {} symbol arguments", dims.len())));
                 }
@@ -89,6 +104,14 @@ pub fn translate(src: &str) -> Result<String, String> {
                         return Err(err(format!("argument {a} requires {}", format_dim(*d))));
                     }
                     call.push_str(&format!(" ({id} : Real)"))
+                }
+                if let Some(t) = discharge {
+                    if *premises == 0 {
+                        return Err(err("lemma has no premises".into()));
+                    }
+                    for _ in 0..*premises {
+                        call.push_str(&format!(" (by {t})"));
+                    }
                 }
                 b.steps.push_str(&format!("  have lemma{i} := {call}\n"))
             }
@@ -117,11 +140,24 @@ pub fn translate(src: &str) -> Result<String, String> {
             }
             ["end"] => {
                 let (goal, tactic) = b.goal.take().ok_or_else(|| err("missing prove".into()))?;
-                result.push_str(&format!(
-                    "theorem ktx_{}{}{} :\n    {} := by\n{}  {}\n\n#print axioms ktx_{}\n\n",
-                    b.name, b.params, b.hypotheses, goal, b.steps, tactic, b.name
-                ));
-                library.insert(b.name, b.signature);
+                if statement_only && i == last {
+                    if !b.steps.is_empty() {
+                        return Err(err("put proof steps in a solution file".into()));
+                    }
+                    let binders = format!("{}{}", b.params, b.hypotheses);
+                    let prefix = if binders.is_empty() {
+                        String::new()
+                    } else {
+                        format!("∀{binders}, ")
+                    };
+                    result.push_str(&format!("def ktx_{} : Prop := {prefix}{goal}\n", b.name));
+                } else {
+                    result.push_str(&format!(
+                        "theorem ktx_{}{}{} :\n    {} := by\n{}  {}\n\n#print axioms ktx_{}\n\n",
+                        b.name, b.params, b.hypotheses, goal, b.steps, tactic, b.name
+                    ));
+                }
+                library.insert(b.name, (b.signature, b.premises));
                 b = Block::default();
                 vars = units.clone();
             }
