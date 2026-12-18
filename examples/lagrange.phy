@@ -1,0 +1,8 @@
+# Autonomous oscillator. The compiler constructs E from L.
+symbol mass = kg
+symbol omega = Hz
+state x = m
+state v = m/s
+rate x = v
+rate v = -omega^2*x
+lagrangian x v = mass*(v^2-omega^2*x^2)/2

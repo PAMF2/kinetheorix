@@ -11,27 +11,32 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
-      - run: cargo build --release --locked
+      - run: python benchmarks/run.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: numerical-${{ matrix.os }}
+          path: target/benchmarks.json
+          if-no-files-found: error
   proofs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - run: |
+      - name: Install Elan
+        run: |
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
           sh elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - run: |
-          cargo run --locked -- prove examples/work.phy
-          cargo run --locked -- prove examples/impulse.phy
-          if cargo run --locked -- prove examples/false.phy; then exit 1; fi
-      - name: Check real-valued conservation laws
+      - name: Fetch the pinned Mathlib modules
         run: |
-          lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring
-          for model in oscillator gravity_energy angular quantum boost; do
-            cargo run --locked -- prove "examples/$model.phy" | tee "$model.log"
-            grep -F 'Verified by Lean 4' "$model.log"
-            if grep -F 'sorryAx' "$model.log"; then exit 1; fi
-          done
-          if cargo run --locked -- prove examples/wrong_energy.phy > negative.log 2>&1; then exit 1; fi
-          grep -F 'unsolved goals' negative.log
+          lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity
+      - name: Check theorem files and negative controls
+        run: python benchmarks/run.py --proofs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lean-proofs
+          path: |
+            target/proofs.json
+            target/lean-sources
+          if-no-files-found: error

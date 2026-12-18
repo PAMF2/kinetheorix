@@ -1,0 +1,6 @@
+# Newton's law of cooling. Temperature difference from the room.
+symbol room = K
+symbol k = Hz
+state temperature = K
+rate temperature = -k*(temperature-room)
+observe temperature-room

@@ -1,0 +1,11 @@
+# The unequal frequencies generate a nonzero torque in general.
+symbol omega = Hz
+state x = m
+state y = m
+state vx = m/s
+state vy = m/s
+rate x = vx
+rate y = vy
+rate vx = -omega^2*x
+rate vy = -2*omega^2*y
+conserve x*vy-y*vx

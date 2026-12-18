@@ -1,0 +1,6 @@
+set mass=2*kg
+set omega=2*Hz
+set x=1*m
+set v=0*m/s
+step 0.01*s
+steps 1000

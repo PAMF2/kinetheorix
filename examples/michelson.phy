@@ -1,0 +1,5 @@
+# R datasets::morley stores the speed in km/s minus 299000.
+input Speed = 1
+let velocity = (Speed+299000)*1000*m/s
+measure velocity
+reference 299792458*m/s

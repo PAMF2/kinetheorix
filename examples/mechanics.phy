@@ -1,0 +1,21 @@
+# A lemma about displacement and the difference of squared speeds.
+theorem difference
+symbol u = m/s
+symbol v = m/s
+prove (v-u)*(v+u) == v^2-u^2 by ring
+end
+
+# Constant acceleration. The two kinematic equations are assumptions.
+theorem workEnergy
+symbol mass = kg
+symbol initial = m/s
+symbol final = m/s
+symbol acceleration = m/s^2
+symbol duration = s
+symbol displacement = m
+assume final-initial == acceleration*duration
+assume 2*displacement == (initial+final)*duration
+use difference initial final
+have final^2-initial^2 == 2*acceleration*displacement by grind
+prove mass*(final^2-initial^2) == 2*mass*acceleration*displacement by grind
+end

@@ -8,13 +8,46 @@
 ![Rust](https://img.shields.io/badge/Rust-2024-b45309)
 [![MIT](https://img.shields.io/badge/license-MIT-087f73)](LICENSE)
 
-[Quick start](#try-it) · [Lean proofs](#symbolic-proofs-with-lean-4) · [Examples](#physics-examples) · [Language](#language-v01) · [Roadmap](#research-roadmap)
-
 </div>
 
-**Can a compiler catch a missing factor of two in kinetic energy?** Units alone can't. Kinetheorix checks SI dimensions in Rust and translates symbolic claims into Lean 4 theorems. You can inspect the theorem before asking Lean to prove it.
+**Kinetheorix** is an experimental language for physics. Write equations with SI units, simulate a system, analyze measurements and ask Lean 4 to verify a claim about the model.
 
-[Prove energy conservation](#conservation-laws-over-the-reals) | [Try the work-energy proof](examples/work.phy) | [Inspect the impulse assumptions](examples/impulse.phy) | [See a claim that fails](examples/false.phy)
+[Quick start](#try-it) · [Benchmarks](benchmarks/README.md) · [Offline lab](docs/lab.html) · [Proof examples](#build-a-proof-from-smaller-theorems)
+
+A spring has a simple analytical solution, so it makes a useful test of both the mathematics and the numerical solver.
+
+```text
+symbol mass = kg
+symbol omega = Hz
+state x = m
+state v = m/s
+rate x = v
+rate v = -omega^2*x
+conserve mass*(v^2 + omega^2*x^2)/2
+```
+
+Run the same [model](examples/spring.phy) through three commands.
+
+```sh
+cargo run -- derive examples/spring.phy
+cargo run -- simulate examples/spring.phy scenarios/spring.txt
+cargo run -- prove examples/spring.phy
+```
+
+The first computes the symbolic time derivative of energy. The second writes a numerical CSV trajectory. The third requires [Lean and Mathlib](#conservation-laws-over-the-reals) and checks a theorem about continuous time. Numerical drift and exact conservation can coexist.
+
+## Verification at a glance
+
+| Check | Coverage |
+| --- | --- |
+| Dimensional analysis | 350 equivalent expressions and 350 invalid mutations |
+| Lean 4 | 14 theorems in 12 programs and three negative controls |
+| Numerical accuracy | Five RK4 refinements against the exact solution |
+| Experimental data | 100 historical speed-of-light measurements |
+
+[Read the methodology and reproduce the results](benchmarks/README.md).
+
+### Calculate with units
 
 For numerical calculations, the compiler emits standalone Rust with no third-party dependencies.
 
@@ -29,6 +62,69 @@ print power
 **Output**  `power = 48 kg m^2 s^-3` (48 watts)
 
 Change `voltage * current` to `voltage + current` and the compiler rejects the program before it generates code.
+
+## Run a virtual experiment
+
+Build with stable Rust 1.88 or newer. From the repository root, try two launches with the same initial velocity. The only change is the linear drag coefficient.
+
+```sh
+cargo run -- simulate examples/projectile.phy scenarios/vacuum.txt > vacuum.csv
+cargo run -- simulate examples/projectile.phy scenarios/air.txt > air.csv
+cargo run -- derive examples/projectile.phy
+```
+
+The model declares SI dimensions, states and their time derivatives. The scenario supplies each input once with `set`, a positive `step` in seconds and a `steps` count from 1 to 1,000,000. Simulations use fixed-step RK4. The initial state is row zero. CSV columns contain time, states in declaration-of-rate order, the observed value and its signed change since time zero. Planar components use names such as `position.x`. A trajectory does not certify a theorem.
+
+Use [the local interactive notebook](docs/lab.html) to compare six analytical trajectories, time a pendulum and export measurements. Open the file locally in a browser. The notebook includes a time slider and runs offline.
+
+## Bring your own measurements
+
+```sh
+cargo run -- experiment examples/michelson.phy data/morley.csv
+cargo run -- experiment examples/pendulum.phy pendulum.csv
+cargo run -- prove examples/pendulum_theory.phy
+```
+
+The first command processes [100 historical measurements](data/README.md). The second reads a file exported by the notebook. For the pendulum, use a small amplitude and measure from the pivot to the center of mass. Export full cycles with lengths in meters and elapsed times in seconds. The final command proves a conditional algebraic relation assuming the ideal small-angle period law. It makes no claim about the accuracy of your timing.
+
+Experimental programs declare CSV columns with `input`, restrict fields with `positive` or `count`, and use `let` and `measure` to compute one scalar per row. An optional `reference` must have matching dimensions. Use simple, unquoted UTF-8 CSV with unique headers, decimal points and SI magnitudes. Extra columns are ignored. Use `-` instead of the filename to read stdin until EOF. The summary uses a one-pass sample variance. Sample spread is not a complete uncertainty budget.
+
+## Build a proof from smaller theorems
+
+[mechanics.phy](examples/mechanics.phy) proves a difference-of-squares lemma, reuses it with `use difference initial final`, and checks a `have` step before proving the work-energy relation. Named blocks declare real-valued symbols and dimension-checked premises. Calls to earlier lemmas must match all parameter dimensions. Any remaining premises are obligations in Lean. Run `lean` to see the translation or `prove` to check the whole file. The CLI requires an axiom report for each generated theorem and accepts only propext, Classical.choice and Quot.sound.
+
+### Import a lemma from another file
+
+[total_energy.phy](examples/total_energy.phy) imports [energy_bounds.phy](examples/energy_bounds.phy) from the same directory. Lean checks both declarations, including the intermediate step.
+
+```text
+import energy_bounds
+
+# Use the imported inequality and a measured lower bound for potential energy.
+theorem totalEnergyFloor
+symbol mass = kg
+symbol velocity = m/s
+symbol potential = J
+symbol floorEnergy = J
+assume mass >= 0*kg
+assume potential >= floorEnergy
+use kineticNonnegative mass velocity
+have mass*velocity^2/2 >= 0*J by grind
+prove mass*velocity^2/2 + potential >= floorEnergy by linarith
+end
+```
+
+Put imports before the first theorem. Names resolve to sibling `.phy` files, and cycles are rejected. Compare two quantities of the same dimensions with `==`, `<`, `<=`, `>` or `>=`. Named proofs support `ring`, `grind`, `linarith`, `nlinarith` and `positivity`. Inspect the generated source with `cargo run -- lean examples/total_energy.phy`.
+
+## Derive the candidate before verifying it
+
+```sh
+cargo run -- derive examples/lagrange.phy
+cargo run -- prove examples/lagrange.phy
+cargo run -- derive examples/anisotropic.phy
+```
+
+For one coordinate, `lagrangian x v = ...` checks that the supplied motion has x′ = v and satisfies the Euler–Lagrange equation as a polynomial identity. The Rust compiler constructs p = ∂L/∂v and E = vp − L, then generates a Lean proof obligation for conservation of E. It does not solve for the acceleration or formally verify the translation itself. Exact expansion has explicit size and integer limits. `derive` reports a symbolic residual even when conservation fails. Use `observe` for a measurement without proposing a theorem.
 
 ## Physics examples
 
@@ -65,7 +161,7 @@ For **any two real times** a and b, the generated theorem states that E(a) = E(b
 The compiler builds a derivative proof from Mathlib's sum, product and constant division rules. Lean normalizes the resulting expression to zero with `ring`, then applies `is_const_of_deriv_eq_zero`. Run the following from the repository root with Git, Rust and [Elan](https://github.com/leanprover/elan) on PATH. The first run downloads the pinned Mathlib dependencies.
 
 ```sh
-lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity
 cargo run -- lean examples/gravity_energy.phy
 cargo run -- prove examples/gravity_energy.phy
 cargo run -- prove examples/oscillator.phy
@@ -74,7 +170,7 @@ cargo run -- prove examples/wrong_energy.phy  # expected failure
 
 [Remove the factor of 1/2](examples/wrong_energy.phy) and the derivative becomes −mgv, which need not vanish. [The harmonic oscillator](examples/oscillator.phy) uses the same compiler to prove conservation of energy per unit mass.
 
-The dynamics fragment accepts signed integer coefficients, addition, subtraction, multiplication and division by positive integer literals. Declare exactly one rate per state and finish with a single `conserve` expression. A proof is conditional on the differential equations. It establishes neither existence of solutions nor experimental validity. The Rust translator and dimensional checks remain trusted.
+The dynamics fragment accepts signed integer coefficients, addition, subtraction, multiplication and division by positive integer literals. Declare exactly one rate per state and finish with an observation, conservation claim or Lagrangian. A proof is conditional on the differential equations. It establishes neither existence of solutions nor experimental validity. The Rust translator and dimensional checks remain trusted.
 
 
 ## Three more proofs to try
@@ -94,7 +190,7 @@ rate psi = omega * psi.y , -1 * omega * psi.x
 conserve dot psi psi
 ```
 
-Here `psi.x` and `psi.y` represent the real and imaginary parts. The compiler expands a `vector2` into two real functions with matching dimensions. Give both rates on one line, with spaces around the comma. A final `conserve dot a b` uses the Euclidean dot product, while `conserve det a b` uses the signed 2D determinant. Both are scalar claims.
+Here `psi.x` and `psi.y` represent the real and imaginary parts. The compiler expands a `vector2` into two real functions with matching dimensions. Give both rates on one line, separated by a comma. A final `conserve dot a b` uses the Euclidean dot product, while `conserve det a b` uses the signed 2D determinant. Both are scalar claims.
 
 For algebraic proofs, put `real` on the first non-comment line to use Mathlib's real numbers. Without it, algebraic symbols range over integers. The `real` mode uses the same polynomial syntax. Neither mode proves the input assumptions.
 
@@ -177,11 +273,10 @@ The compiler exits before emitting any Rust.
 line 3: incompatible dimensions m and s
 ```
 
-There is a more interesting mistake the dimensional checker **cannot** catch. Delete the division by two from the kinetic energy equation. The answer doubles, and the dimensions still check out. Establishing the correct factor requires reasoning from the physical model. The real-valued conservation example above checks this factor using the equations of motion.
 
 ## Try it
 
-Install [Rust](https://rustup.rs/) 1.85 or newer. Clone the repository and run the tests, including a native compilation of the example.
+Install [Rust](https://rustup.rs/) 1.88 or newer. Clone the repository and run the tests, including a native compilation of the example.
 
 ```sh
 git clone https://github.com/PAMF2/kinetheorix.git
@@ -207,7 +302,7 @@ rustc target/fall.rs -o target/fall.exe
 .\target\fall.exe
 ```
 
-## Language v0.1
+## Language v0.2-dev
 
 ```text
 let distance = 10 * m
@@ -216,7 +311,7 @@ let speed = distance / duration
 print speed
 ```
 
-One statement per line. Separate tokens with spaces. Start comments with #. Names begin with an ASCII letter and continue with letters, digits or underscores. Bindings are immutable. Unit names are case-sensitive.
+One statement per line. Spaces around operators are optional. Start comments with #. Names begin with an ASCII letter and continue with letters, digits or underscores. Bindings are immutable. Unit names are case-sensitive.
 
 | Group | Symbols |
 | --- | --- |
@@ -224,9 +319,9 @@ One statement per line. Separate tokens with spaces. Start comments with #. Name
 | Mechanics and frequency | `N Pa J W Hz` |
 | Electricity and magnetism | `C V ohm T F` |
 
-Multiplication and division precede addition and subtraction, with left associativity. Use intermediate names for grouping.
+Multiplication and division precede addition and subtraction, with left associativity. Parentheses group expressions. Literal powers from 0 to 32 bind more tightly than unary minus. The limit is 256 tokens per expression.
 
-Numerical programs currently use scalars. The dynamics proof backend also supports planar vectors. Parentheses and automatic unit conversions are outside v0.1.
+Numerical programs currently use scalars. The dynamics proof backend also supports planar vectors. The numerical backend also supports sqrt with even SI exponents and dimensionless sin, cos and exp. Unit conversion is explicit.
 
 ## How it works
 
@@ -234,12 +329,12 @@ The compiler tracks integer exponents in the order [kg, m, s, A, K, mol, cd]. Pr
 
 ## Research roadmap
 
-- Introduce a typed expression tree shared by all backends.
-- Support inequalities and conservation laws on bounded time intervals.
-- Add time evolution and test integrators against analytic solutions.
-- Track observations and uncertainties separately from predictions. Evaluate agent-proposed hypotheses on held-out data.
+- Extend the typed expression tree to matrix and tensor operations.
+- Extend conservation proofs to bounded time intervals.
+- Add adaptive time steps and verified error bounds.
+- Propagate measurement uncertainties through derived quantities. Evaluate agent-proposed hypotheses on held-out data.
 
-The numerical backend generates Rust. The symbolic and dynamics backends generate Lean proofs. Neither checks a model against observations.
+The numerical backend generates Rust. The symbolic and dynamics backends generate Lean proofs. Measurement analysis is a separate experimental data path.
 
 ## License
 

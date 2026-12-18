@@ -1,0 +1,6 @@
+set g=9.81*m/s^2
+set drag=0.2*Hz
+set height=0*m
+set speed=30*m/s
+step 0.01*s
+steps 500

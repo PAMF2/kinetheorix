@@ -1,0 +1,11 @@
+# One measurement per row, SI units. Use small swings.
+input length = m
+input elapsed = s
+input cycles = 1
+positive length
+positive elapsed
+count cycles
+let period = elapsed/cycles
+let pi = 3.141592653589793
+measure 4*pi^2*length/period^2
+reference 9.80665*m/s^2

@@ -4,70 +4,13 @@ mod units;
 use units::{BASE, DERIVED, Dim, format_dim};
 type Symbols = HashMap<String, Quantity>;
 
-fn atom(s: &str, vars: &Symbols) -> Result<Quantity, String> {
-    if let Some(v) = vars.get(s) {
-        return Ok(v.clone());
-    }
-    match s.parse::<f64>() {
-        Ok(x) if x.is_finite() => Ok(([0; 7], format!("{x:?}f64"))),
-        _ => Err(format!("unknown quantity or invalid number: {s}")),
-    }
-}
-
+mod algebra;
+mod ast;
+mod experiment;
+mod modules;
+mod simulation;
+mod theorems;
 type Quantity = (Dim, String);
-
-fn combine(
-    (mut dim, left): Quantity,
-    op: &str,
-    (rhs, right): Quantity,
-) -> Result<Quantity, String> {
-    match op {
-        "+" | "-" if dim != rhs => {
-            return Err(format!(
-                "incompatible dimensions {} and {}",
-                format_dim(dim),
-                format_dim(rhs)
-            ));
-        }
-        "+" | "-" => {}
-        "*" | "/" => {
-            for (u, v) in dim.iter_mut().zip(rhs) {
-                *u = if op == "*" {
-                    u.checked_add(v)
-                } else {
-                    u.checked_sub(v)
-                }
-                .ok_or("dimension overflow")?;
-            }
-        }
-        _ => return Err(format!("expected operator, found {op}")),
-    }
-    Ok((dim, format!("({left} {op} {right})")))
-}
-
-// Parse products before sums. Each precedence level folds left to right.
-fn product(tokens: &mut std::slice::Iter<'_, &str>, vars: &Symbols) -> Result<Quantity, String> {
-    let mut value = atom(tokens.next().ok_or("expected a quantity")?, vars)?;
-    while let Some(&op) = tokens.as_slice().first() {
-        if matches!(op, "+" | "-") {
-            break;
-        }
-        tokens.next();
-        let operand = tokens.next().ok_or("expected a quantity")?;
-        value = combine(value, op, atom(operand, vars)?)?;
-    }
-    Ok(value)
-}
-
-fn expr(words: &[&str], vars: &Symbols) -> Result<Quantity, String> {
-    let mut tokens = words.iter();
-    let mut value = product(&mut tokens, vars)?;
-    while let Some(&op) = tokens.next() {
-        value = combine(value, op, product(&mut tokens, vars)?)?;
-    }
-    Ok(value)
-}
-
 mod dynamics;
 mod proof;
 mod vectors;
@@ -94,7 +37,7 @@ fn compile(source: &str) -> Result<String, String> {
     let mut vars = symbols("1.0f64");
     let mut out = String::from("#![allow(unused_parens,unused_variables)]\nfn main(){\n");
     for (i, line) in source.trim_start_matches('\u{feff}').lines().enumerate() {
-        let words: Vec<_> = line.split('#').next().unwrap().split_whitespace().collect();
+        let words = crate::ast::lex(line);
         let error = |msg: String| format!("line {}: {msg}", i + 1);
         match words.as_slice() {
             [] => continue,
@@ -103,7 +46,7 @@ fn compile(source: &str) -> Result<String, String> {
                 if !valid_name(name, &vars) {
                     return Err(error(format!("invalid or duplicate name {name}")));
                 }
-                let (d, code) = expr(rhs, &vars).map_err(error)?;
+                let (d, code) = ast::emit(rhs, &vars, ast::Mode::Numeric).map_err(error)?;
                 out.push_str(&format!("let v{i}: f64 = {code};\nassert!(v{i}.is_finite(), \"non-finite value at line {}\");\n",i+1));
                 vars.insert(name.into(), (d, format!("v{i}")));
             }
@@ -123,10 +66,58 @@ fn compile(source: &str) -> Result<String, String> {
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().collect();
+    if args.len() == 2 && matches!(args[1].as_str(), "--help" | "-h") {
+        println!(
+            "Kinetheorix {}\n\ncheck FILE.phy                  Check dimensions only\nemit FILE.phy                   Generate Rust\nlean FILE.phy                   Inspect Lean source\nprove FILE.phy                  Check with Lean 4\nderive FILE.phy                 Differentiate along the flow\nsimulate FILE.phy SCENARIO.txt  Write a numerical trajectory as CSV\nexperiment FILE.phy DATA.csv    Analyze measurements (- reads stdin)\n\nExamples:\n  kinetheorix experiment examples/michelson.phy data/morley.csv\n  kinetheorix simulate examples/projectile.phy scenarios/air.txt\n  kinetheorix prove examples/mechanics.phy",
+            env!("CARGO_PKG_VERSION")
+        );
+        return Ok(());
+    }
+    if let [_, mode, path, data] = args.as_slice()
+        && mode == "experiment"
+    {
+        let src = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+        let lab = experiment::parse(&src)?;
+        let summary = if data == "-" {
+            lab.analyze(std::io::stdin().lock())?
+        } else {
+            let f = fs::File::open(data).map_err(|e| format!("{data}: {e}"))?;
+            lab.analyze(std::io::BufReader::new(f))?
+        };
+        print!("{summary}");
+        return Ok(());
+    }
+    if let [_, mode, path, scenario] = args.as_slice()
+        && mode == "simulate"
+    {
+        let source = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+        let text = fs::read_to_string(scenario).map_err(|e| format!("{scenario}: {e}"))?;
+        let model = dynamics::parse(source.trim_start_matches('\u{feff}'))?;
+        return simulation::run(
+            &model,
+            &text,
+            &mut std::io::BufWriter::new(std::io::stdout().lock()),
+        );
+    }
     let [_, mode, path] = args.as_slice() else {
-        return Err("usage: kinetheorix check|emit|lean|prove FILE.phy".into());
+        return Err("usage: kinetheorix check|emit|derive|lean|prove FILE.phy or simulate FILE.phy SCENARIO.txt or experiment FILE.phy DATA.csv".into());
     };
-    let source = fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
+    let source = modules::load(path)?;
+    if mode == "check"
+        && source
+            .trim_start_matches('\u{feff}')
+            .lines()
+            .any(|s| s.split_whitespace().next() == Some("input"))
+    {
+        experiment::parse(&source)?;
+        println!("experiment dimensions OK");
+        return Ok(());
+    }
+    if mode == "derive" {
+        let model = dynamics::parse(&source)?;
+        print!("{}{}", model.derivation, algebra::derive(&model)?);
+        return Ok(());
+    }
     if matches!(mode.as_str(), "lean" | "prove") {
         let theorem = proof::translate(&source)?;
         if mode == "lean" {
@@ -135,11 +126,39 @@ fn run() -> Result<(), String> {
         }
         return proof::verify(&theorem);
     }
+    if mode == "check"
+        && source.trim_start_matches('\u{feff}').lines().any(|l| {
+            matches!(
+                l.split_whitespace().next(),
+                Some(
+                    "theorem"
+                        | "state"
+                        | "symbol"
+                        | "vector2"
+                        | "real"
+                        | "prove"
+                        | "assume"
+                        | "conserve"
+                )
+            )
+        })
+    {
+        if source
+            .lines()
+            .any(|l| l.split_whitespace().next() == Some("observe"))
+        {
+            dynamics::parse(&source)?;
+        } else {
+            proof::translate(&source)?;
+        }
+        println!("dimensions OK (proof not checked)");
+        return Ok(());
+    }
     let code = compile(&source)?;
     match mode.as_str() {
         "check" => println!("dimensions OK"),
         "emit" => print!("{code}"),
-        _ => return Err("expected check, emit, lean or prove".into()),
+        _ => return Err("expected check, emit, derive, simulate, lean or prove".into()),
     }
     Ok(())
 }

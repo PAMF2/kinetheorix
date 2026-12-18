@@ -1,0 +1,5 @@
+set room=293.15*K
+set k=0.02*Hz
+set temperature=353.15*K
+step 0.5*s
+steps 600

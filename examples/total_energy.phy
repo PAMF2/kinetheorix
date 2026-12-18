@@ -1,0 +1,14 @@
+import energy_bounds
+
+# Use the imported inequality and a measured lower bound for potential energy.
+theorem totalEnergyFloor
+symbol mass = kg
+symbol velocity = m/s
+symbol potential = J
+symbol floorEnergy = J
+assume mass >= 0*kg
+assume potential >= floorEnergy
+use kineticNonnegative mass velocity
+have mass*velocity^2/2 >= 0*J by grind
+prove mass*velocity^2/2 + potential >= floorEnergy by linarith
+end

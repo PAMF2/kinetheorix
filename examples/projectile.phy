@@ -1,0 +1,8 @@
+# Vertical motion with linear drag. Height is measured from launch.
+symbol g = m/s^2
+symbol drag = Hz
+state height = m
+state speed = m/s
+rate height = speed
+rate speed = -g-drag*speed
+observe height

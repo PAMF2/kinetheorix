@@ -1,0 +1,8 @@
+# Isolated linear spring, angular frequency omega
+symbol mass=kg
+symbol omega=Hz
+state x=m
+state v=m/s
+rate x=v
+rate v=-omega^2*x
+conserve mass*(v^2+omega^2*x^2)/2

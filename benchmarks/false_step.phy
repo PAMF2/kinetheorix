@@ -1,0 +1,6 @@
+# The conclusion is true. A false intermediate calculation must still fail.
+theorem badStep
+symbol distance = m
+have distance == distance + 1*m by ring
+prove distance == distance by ring
+end

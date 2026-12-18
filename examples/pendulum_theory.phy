@@ -1,0 +1,12 @@
+# Small-angle model. The final equation avoids division by measured values.
+theorem elapsedGravity
+symbol length = m
+symbol gravity = m/s^2
+symbol period = s
+symbol cycles = 1
+symbol elapsed = s
+symbol pi = 1
+assume gravity*period^2 == 4*pi^2*length
+assume elapsed == cycles*period
+prove gravity*elapsed^2 == 4*pi^2*length*cycles^2 by grind
+end

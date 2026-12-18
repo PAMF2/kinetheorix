@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinetheorix | Physics lab</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f4f5ee;color:#163935;font:16px/1.55 system-ui,sans-serif;margin:0}
+main{padding:32px 5%;max-width:1040px;margin:auto}
+nav,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+nav{border-bottom:1px solid #b5c6bb;padding-bottom:18px}
+small,button,code{font:600 13px/1.5 ui-monospace,monospace}
+h1,h2,output{font:normal clamp(36px,6vw,64px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:18px 0}
+h2{font-size:32px}p{max-width:72ch}
+a{color:#066957}section{background:#fffefa;border:1px solid #cfdbce;padding:clamp(16px,3vw,32px);border-radius:15px;margin:22px 0}
+button,select,input{padding:10px;border-radius:6px;border:1px solid #92aea2;background:white;color:inherit;max-width:100%}
+button{cursor:pointer}button.primary{background:#155546;color:white}
+button:disabled{opacity:.45;cursor:default}input{display:block;font-size:16px}input[type=range]{width:100%;accent-color:#17554a}
+svg{width:100%;display:block}svg text{fill:#34534a;font:16px monospace}
+pre{background:#143a36;color:#f0f8e2;padding:14px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+table{width:100%;text-align:right;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:6px;border-bottom:1px solid #d6e0d7}
+@media(max-width:500px){table{font-size:13px}td,th{padding:4px}input{width:100%}}
+</style>
+<main>
+<nav><b>∿ &nbsp; Kinetheorix</b><small>OFFLINE PHYSICS LAB</small><a href="#pendulum">Time a pendulum ↓</a></nav>
+<h1>From a model to a measurement</h1>
+<section>
+<div class="row"><small>01 / ANALYTICAL REFERENCE</small>
+<select id="choice" aria-label="Choose experiment">
+<option>Vertical launch</option><option>Cooling</option><option>Oscillator</option>
+</select></div>
+<h2 id="title"></h2>
+<p id="description"></p>
+<svg viewBox="0 0 800 270" role="img" aria-label="Two analytical solutions as functions of time"></svg>
+<label id="labels" for="slider"></label>
+<input type="range" id="slider" min="0" max="500" value="250">
+<p>The curves use closed-form solutions. Compare them with the numerical trajectories produced by the Rust solver.</p>
+<pre id="commands"></pre>
+</section>
+<section id="pendulum">
+<small>02 / PENDULUM</small>
+<h2>Estimate gravity</h2>
+<p>Measure from the pivot to the center of the bob. Use a small swing. Start at the bottom of the arc and count complete cycles, returning to the same point in the same direction. Timing several cycles reduces the relative effect of reaction time.</p>
+<div class="row">
+<label>Length (m)<input type="number" id="length" min="0.001" step="any" placeholder="0.50"></label>
+<label>Full cycles<input type="number" id="cycles" min="1" step="1" value="10"></label>
+<output id="clock">0.00 s</output>
+</div>
+<div class="row">
+<button id="timer" class="primary">Start timer</button>
+<button id="cancel" disabled>Cancel</button>
+<button id="undo" disabled>Undo last</button>
+<button id="save" disabled>Export CSV</button>
+</div>
+<p id="status" role="status">No measurements yet. Export your data before closing this page.</p>
+<table><thead><tr><th>Length (m)</th><th>Cycles</th><th>Time (s)</th><th>g (m/s²)</th></tr></thead><tbody></tbody></table>
+<p>Save the CSV in the repository root. The first command analyzes the readings. The second checks the algebra under the small-angle model, independently of the measurements.</p>
+<pre>cargo run -- experiment examples/pendulum.phy pendulum.csv
+cargo run -- prove examples/pendulum_theory.phy</pre>
+<p>Each estimate uses g ≈ 4π²L/T². The reference value in the example is conventional standard gravity. Local gravity and measurement errors can both affect the comparison.</p>
+</section>
+<small>No network requests. Data stays in this tab until exported.</small>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const models=[
+  {title:'Height above launch (m)',description:'Initial velocity 30 m/s. Linear drag changes the height at a given time. Both models use g = 9.81 m/s².',
+   file:'projectile',runs:['vacuum','air'],duration:5,min:0,max:50,
+   curve:t=>[30*t-4.905*t*t,(30+9.81/0.2)*(1-Math.exp(-0.2*t))/0.2-9.81*t/0.2]},
+  {title:'Temperature (K)',description:'A body initially at 353.15 K cools in a room at 293.15 K. The second scenario doubles the cooling rate.',
+   file:'cooling',runs:['cooling','cooling-fast'],duration:300,min:290,max:355,
+   curve:t=>[0.02,0.04].map(k=>293.15+60*Math.exp(-k*t))},
+  {title:'Displacement (m)',description:'Both springs start at 1 m with zero velocity. Angular frequencies are 1 and 2 rad/s.',
+   file:'spring',runs:['spring','spring-fast'],duration:10,min:-1,max:1,
+   curve:t=>[Math.cos(t),Math.cos(2*t)]}
+];
+function draw(){
+  const m=models[byId('choice').selectedIndex],i=Number(byId('slider').value);
+  if (!m) return;
+  byId('title').textContent=m.title;
+  byId('description').textContent=m.description;
+  byId('commands').textContent=m.runs.map(r=>'cargo run -- simulate examples/'+m.file+'.phy scenarios/'+r+'.txt').join('\n');
+  const x=k=>58+700*k/500,y=v=>220-196*(v-m.min)/(m.max-m.min);
+  const t=m.duration*i/500, values=m.curve(t);
+  let svg='';
+  for(let j=0;j<=4;j++){
+    const v=m.min+(m.max-m.min)*j/4;
+    svg+='<path stroke="#d5dfd2" d="M58 '+y(v)+'H758"/><text x="48" y="'+(y(v)+5)+'" text-anchor="end">'+Number(v.toFixed(1))+'</text>';
+  }
+  for(let j=0;j<=5;j++)svg+='<text x="'+x(j*100)+'" y="250" text-anchor="middle">'+m.duration*j/5+' s</text>';
+  svg+='<path stroke="#6a8274" d="M'+x(i)+' 12V222"/>';
+  ['#006955','#bd501d'].forEach((color,n)=>{
+    const points=Array.from({length:501},(_,k)=>x(k)+','+y(m.curve(m.duration*k/500)[n])).join(' ');
+    svg+='<polyline stroke="'+color+'" stroke-width="3" '+(n?'stroke-dasharray="7 4"':'')+' fill="none" points="'+points+'"/><circle r="5" fill="'+color+'" cx="'+x(i)+'" cy="'+y(values[n])+'"/>';
+  });
+  document.querySelector('svg').innerHTML=svg;
+  byId('labels').textContent=t.toFixed(2)+' s  ·  '+values.map((v,j)=>m.runs[j]+(j?' (dashed) ':' (solid) ')+v.toFixed(3)).join('  ·  ');
+}
+byId('slider').oninput=byId('choice').onchange=draw;
+draw();
+
+const rows=[];
+let start=null,ticker;
+function finish(){
+  clearInterval(ticker);
+  start=null;
+  byId('timer').textContent='Start timer';
+  byId('length').disabled=byId('cycles').disabled=false;
+  byId('cancel').disabled=true;
+}
+function table(){
+  byId('save').disabled=byId('undo').disabled=!rows.length;
+  byId('status').textContent=rows.length+' readings. Export before leaving this page.';
+  document.querySelector('tbody').innerHTML=rows.map(([l,t,n])=>
+    '<tr><td>'+l+'</td><td>'+n+'</td><td>'+t.toFixed(3)+'</td><td>'+(4*Math.PI**2*l*(n/t)**2).toFixed(4)+'</td></tr>').join('');
+}
+byId('timer').onclick=()=>{
+  const l=byId('length').valueAsNumber,n=byId('cycles').valueAsNumber;
+  if(!(l>0 && Number.isFinite(l) && n>0 && Number.isSafeInteger(n))){
+    byId('status').textContent='Enter a positive length and a whole number of cycles.';
+    return;
+  }
+  if(start===null){
+    start=performance.now();
+    byId('length').disabled=byId('cycles').disabled=true;
+    byId('cancel').disabled=false;
+    byId('timer').textContent='Stop and record';
+    ticker=setInterval(()=>byId('clock').value=((performance.now()-start)/1000).toFixed(2)+' s',40);
+  }else{
+    const t=(performance.now()-start)/1000;
+    finish();
+    byId('clock').value=t.toFixed(2)+' s';
+    if(t>0)rows.push([l,t,n]);
+    table();
+  }
+};
+byId('cancel').onclick=()=>{finish();byId('clock').value='0.00 s';};
+byId('undo').onclick=()=>{rows.pop();table();};
+byId('save').onclick=()=>{
+  const csv=['length,elapsed,cycles',...rows.map(row=>row.join(','))].join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='pendulum.csv';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+</script>
+</html>

@@ -8,7 +8,7 @@ pub fn lower(source: &str) -> Result<String, String> {
     let mut out = String::new();
     let units = symbols("1");
     for (i, line) in source.lines().enumerate() {
-        let words: Vec<_> = line.split('#').next().unwrap().split_whitespace().collect();
+        let words = crate::ast::lex(line);
         let error = |msg: &str| format!("line {}: {msg}", i + 1);
         // Reserve internal names so scalar declarations cannot alias components.
         if words.iter().any(|w| w.starts_with("KtxInternal")) {
@@ -53,7 +53,7 @@ pub fn lower(source: &str) -> Result<String, String> {
             ["rate", name, "=", rhs @ ..] if vectors.contains(name) => {
                 let parts: Vec<_> = rhs.split(|t| *t == ",").collect();
                 if parts.len() != 2 {
-                    return Err(error("expected two rates separated by a spaced comma"));
+                    return Err(error("expected two rates separated by a comma"));
                 }
                 for (axis, part) in ["x", "y"].into_iter().zip(parts) {
                     out.push_str(&format!(
@@ -89,6 +89,29 @@ pub fn lower(source: &str) -> Result<String, String> {
     Ok(out)
 }
 
+pub fn readable(text: &str) -> String {
+    let mut result = String::new();
+    let mut name = String::new();
+    for ch in text.chars().chain(std::iter::once(' ')) {
+        if ch.is_ascii_alphanumeric() || ch == '_' {
+            name.push(ch);
+            continue;
+        }
+        if let Some(k) = name.strip_prefix("KtxInternalx_") {
+            result.push_str(k);
+            result.push_str(".x")
+        } else if let Some(k) = name.strip_prefix("KtxInternaly_") {
+            result.push_str(k);
+            result.push_str(".y")
+        } else {
+            result.push_str(&name)
+        }
+        name.clear();
+        result.push(ch)
+    }
+    result.pop();
+    result
+}
 #[cfg(test)]
 mod tests {
     use crate::proof::translate;

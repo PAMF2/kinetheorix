@@ -1,0 +1,7 @@
+# This bound holds for every real velocity and nonnegative mass.
+theorem kineticNonnegative
+symbol mass = kg
+symbol velocity = m/s
+assume mass >= 0*kg
+prove mass*velocity^2/2 >= 0*J by positivity
+end
