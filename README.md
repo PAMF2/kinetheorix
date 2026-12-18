@@ -41,7 +41,7 @@ The first computes the symbolic time derivative of energy. The second writes a n
 | Check | Coverage |
 | --- | --- |
 | Dimensional analysis | 350 equivalent expressions and 350 invalid mutations |
-| Lean 4 | 14 theorems in 12 programs and three negative controls |
+| Lean 4 | 19 generated theorems in 17 programs and three negative controls |
 | Numerical accuracy | Five RK4 refinements against the exact solution |
 | Experimental data | 100 historical speed-of-light measurements |
 
@@ -62,6 +62,30 @@ print power
 **Output**  `power = 48 kg m^2 s^-3` (48 watts)
 
 Change `voltage * current` to `voltage + current` and the compiler rejects the program before it generates code.
+
+## From rotational symmetry to angular momentum
+
+The last three lines of [the oscillator](examples/noether_rotation.phy) specify an infinitesimal rotation and a Lagrangian for two coordinates.
+
+```text
+symmetry x = -y
+symmetry y = x
+lagrangian x vx, y vy = mass*(vx^2 + vy^2 - omega^2*(x^2+y^2))/2
+```
+
+The compiler derives **mass (x vy - y vx)**. Lean checks that this quantity has the same value at any two times along every trajectory satisfying the stated equations. Doubling the stiffness in just one direction [breaks the symmetry](benchmarks/broken_rotation.phy).
+
+```bash
+cargo run -- derive examples/noether_rotation.phy
+cargo run -- simulate examples/noether_rotation.phy scenarios/noether.txt
+# After the Lean and Mathlib setup below
+lake build PhysicsLib
+cargo run -- prove examples/noether_rotation.phy
+cargo run -- physlean examples/noether_rotation.phy > target/Dimensions.lean
+lake env lean target/Dimensions.lean
+```
+
+[Read the formal assumptions](docs/physics.md) or explore [translation](examples/noether_translation.phy), [coupled energy](examples/coupled_energy.phy), [3D precession](examples/precession.phy) and [tensor rotation](examples/rotating_tensor.phy).
 
 ## Run a virtual experiment
 
@@ -124,7 +148,7 @@ cargo run -- prove examples/lagrange.phy
 cargo run -- derive examples/anisotropic.phy
 ```
 
-For one coordinate, `lagrangian x v = ...` checks that the supplied motion has x′ = v and satisfies the Euler–Lagrange equation as a polynomial identity. The Rust compiler constructs p = ∂L/∂v and E = vp − L, then generates a Lean proof obligation for conservation of E. It does not solve for the acceleration or formally verify the translation itself. Exact expansion has explicit size and integer limits. `derive` reports a symbolic residual even when conservation fails. Use `observe` for a measurement without proposing a theorem.
+For a single coordinate, `lagrangian x v = ...` checks that the supplied motion has x′ = v and satisfies the Euler–Lagrange equation as a polynomial identity. The Rust compiler constructs p = ∂L/∂v and E = vp − L, then generates a Lean proof obligation for conservation of E. It does not solve for the acceleration or formally verify the translation itself. Exact expansion has explicit size and integer limits. `derive` reports a symbolic residual even when conservation fails. Use `observe` for a measurement without proposing a theorem.
 
 ## Physics examples
 
@@ -161,7 +185,8 @@ For **any two real times** a and b, the generated theorem states that E(a) = E(b
 The compiler builds a derivative proof from Mathlib's sum, product and constant division rules. Lean normalizes the resulting expression to zero with `ring`, then applies `is_const_of_deriv_eq_zero`. Run the following from the repository root with Git, Rust and [Elan](https://github.com/leanprover/elan) on PATH. The first run downloads the pinned Mathlib dependencies.
 
 ```sh
-lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity
+lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Mul Mathlib.Tactic.Ring Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Linarith Mathlib.Tactic.Positivity Mathlib.Analysis.Normed.Field.Lemmas Mathlib.Tactic.FinCases Mathlib.Algebra.BigOperators.Fin Mathlib.Data.Fin.VecNotation
+lake build PhysicsLib
 cargo run -- lean examples/gravity_energy.phy
 cargo run -- prove examples/gravity_energy.phy
 cargo run -- prove examples/oscillator.phy
@@ -321,7 +346,7 @@ One statement per line. Spaces around operators are optional. Start comments wit
 
 Multiplication and division precede addition and subtraction, with left associativity. Parentheses group expressions. Literal powers from 0 to 32 bind more tightly than unary minus. The limit is 256 tokens per expression.
 
-Numerical programs currently use scalars. The dynamics proof backend also supports planar vectors. The numerical backend also supports sqrt with even SI exponents and dimensionless sin, cos and exp. Unit conversion is explicit.
+Numerical programs currently use scalars. The dynamics proof backend supports Cartesian vectors and rank-two tensors in two and three dimensions. The numerical backend also supports sqrt with even SI exponents and dimensionless sin, cos and exp. Unit conversion is explicit.
 
 ## How it works
 
@@ -329,7 +354,7 @@ The compiler tracks integer exponents in the order [kg, m, s, A, K, mol, cd]. Pr
 
 ## Research roadmap
 
-- Extend the typed expression tree to matrix and tensor operations.
+- Extend Cartesian contractions to general index notation.
 - Extend conservation proofs to bounded time intervals.
 - Add adaptive time steps and verified error bounds.
 - Propagate measurement uncertainties through derived quantities. Evaluate agent-proposed hypotheses on held-out data.

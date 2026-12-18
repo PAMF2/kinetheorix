@@ -16,12 +16,14 @@ Every push and pull request runs the first suite on Windows and Linux. The Linux
 | SI dimensions | 10 derived units × 7 base units × 5 powers × 2 variants | Accept 350 equal dimensions. Reject 350 one-exponent mutations with the expected diagnostic |
 | Oscillator | RK4 with 10, 20, 40, 80 and 160 steps over one second | Position convergence order between 3.75 and 4.25 at each refinement, final maximum error below 2 × 10⁻¹¹ m |
 | Michelson | 100 historical measurements | Mean and sample SD agree with independent Python calculations within 10⁻⁵ m/s |
-| Formal verification | 12 programs, 14 theorem declarations including one imported lemma | Lean succeeds and each declaration reports only allowed axioms |
+| Formal verification | 17 programs, 19 theorem declarations including one imported lemma | Lean succeeds and each declaration reports only allowed axioms |
 | Negative controls | False identity, wrong energy, false intermediate step with a true conclusion | Translation succeeds, Lean proof fails with the expected diagnostic |
 
 The 700 dimensional checks are generated regression cases, not 700 independent physics theorems. The theorem suite tests known examples, not discovery of new physics. It measures the Kinetheorix pipeline, not performance relative to Lean itself.
 
-## Continuous integration snapshot
+The proof job separately audits five library results and seven SI round trips for the rotation model. The numerical job checks every sample of a 1,000-step orbit against angular momentum 2 (absolute error below 1e-9 in SI units). A second oscillator with unequal stiffness must fail the symbolic symmetry check.
+
+## Historical continuous integration snapshot
 
 [CI run 50196914329](https://github.com/PAMF2/kinetheorix/actions/runs/50196914329) tested commit [a3c1e4f](https://github.com/PAMF2/kinetheorix/commit/a3c1e4f579dc01877d6b577216cc5e0c5a74c281). The raw reports are preserved here so that they remain readable after the run artifacts expire.
 

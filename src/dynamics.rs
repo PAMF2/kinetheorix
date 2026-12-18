@@ -12,6 +12,7 @@ pub struct Model {
     pub equations: Vec<(String, Expr)>,
     pub invariant: Expr,
     params: String,
+    components: Vec<crate::noether::Component>,
     pub derivation: String,
     pub observed: bool,
     pub(crate) rates: HashMap<String, String>,
@@ -24,16 +25,19 @@ pub fn translate(source: &str) -> Result<String, String> {
 pub fn parse(source: &str) -> Result<Model, String> {
     let normalized;
     let source = source.trim_start_matches('\u{feff}');
-    let source = if source
-        .lines()
-        .any(|l| l.split_whitespace().next() == Some("vector2"))
-    {
+    let source = if source.lines().any(|l| {
+        matches!(
+            l.split_whitespace().next(),
+            Some("vector2" | "vector3" | "tensor2" | "tensor3")
+        )
+    }) {
         normalized = crate::vectors::lower(source)?;
         &normalized
     } else {
         source
     };
     let mut lagrangian = None;
+    let mut generators = std::collections::BTreeMap::new();
     let mut inputs = Vec::new();
     let mut equations = Vec::new();
     let units = symbols("1");
@@ -92,6 +96,15 @@ pub fn parse(source: &str) -> Result<Model, String> {
                     "\n    ({h} : forall t : Real, HasDerivAt {id} {code} t)"
                 ));
             }
+            ["symmetry", q, "=", rhs @ ..] => {
+                if !states.contains_key(*q) || generators.contains_key(*q) {
+                    return Err(err("expected a distinct state for symmetry".into()));
+                }
+                generators.insert(
+                    q.to_string(),
+                    ast::parse(rhs, &vars, Mode::Real).map_err(err)?,
+                );
+            }
             ["observe", ..] | ["conserve", ..] | ["lagrangian", ..] => {
                 let rhs = match words.as_slice() {
                     ["conserve", rhs @ ..] => rhs,
@@ -99,9 +112,22 @@ pub fn parse(source: &str) -> Result<Model, String> {
                         observed = true;
                         rhs
                     }
-                    ["lagrangian", q, v, "=", rhs @ ..] => {
-                        lagrangian = Some((*q, *v));
-                        rhs
+                    ["lagrangian", rest @ ..] => {
+                        let i = rest
+                            .iter()
+                            .position(|w| *w == "=")
+                            .ok_or_else(|| err("missing = in lagrangian".into()))?;
+                        let mut pairs = Vec::new();
+                        for pair in rest[..i].split(|w| *w == ",") {
+                            let [q, v] = pair else {
+                                return Err(err(
+                                    "expected coordinate velocity pairs separated by commas".into(),
+                                ));
+                            };
+                            pairs.push((*q, *v))
+                        }
+                        lagrangian = Some(pairs);
+                        &rest[i + 1..]
                     }
                     _ => return Err(err("expected lagrangian POSITION VELOCITY = EXPR".into())),
                 };
@@ -119,6 +145,7 @@ pub fn parse(source: &str) -> Result<Model, String> {
     let invariant = goal.ok_or("expected observe, conserve or lagrangian")?;
     let mut model = Model {
         derivation: String::new(),
+        components: Vec::new(),
         observed,
         vars,
         inputs,
@@ -127,13 +154,18 @@ pub fn parse(source: &str) -> Result<Model, String> {
         params,
         rates,
     };
-    if let Some((q, v)) = lagrangian {
-        let (p, e) = crate::algebra::energy(&model, q, v)?;
-        model.derivation = format!("p = {p}\nEuler-Lagrange residual = 0\nE = {e}\n");
-        model.invariant = ast::parse(&ast::lex(&e), &model.vars, Mode::Real)?;
-        if model.invariant.dim != [1, 2, -2, 0, 0, 0, 0] {
-            return Err("degenerate energy expression".into());
+    if let Some(pairs) = lagrangian {
+        let mut certificate = Vec::new();
+        let (report, expr, dim) =
+            crate::algebra::variation(&model, &pairs, &generators, &mut certificate)?;
+        model.components = certificate;
+        model.derivation = crate::vectors::readable(&report);
+        model.invariant = ast::parse(&ast::lex(&expr), &model.vars, Mode::Real)?;
+        if model.invariant.dim != dim {
+            return Err("inconsistent derived dimensions".into());
         }
+    } else if !generators.is_empty() {
+        return Err("symmetry requires a Lagrangian".into());
     }
     Ok(model)
 }
@@ -141,6 +173,13 @@ impl Model {
     pub fn lean(&self) -> Result<String, String> {
         if self.observed {
             return Err("observe is a measurement, not a proof claim".into());
+        }
+        if !self.components.is_empty() {
+            return Ok(crate::noether::specialize(
+                self,
+                &self.params,
+                &self.components,
+            ));
         }
         let params = &self.params;
         let value = self.invariant.code(Mode::Real);
@@ -162,7 +201,7 @@ theorem conserved{params}
   have hz : forall t : Real, HasDerivAt (fun t : Real => {value}) 0 t := by
     intro t
     convert {proof} using 1
-    all_goals first | ring1 | (simp only [Pi.mul_apply]; ring)
+    all_goals first | ring1 | (simp only [Pi.mul_apply, Pi.add_apply, Pi.sub_apply]; ring)
   exact is_const_of_deriv_eq_zero (fun t => (hz t).differentiableAt) (fun t => (hz t).deriv) a b
 
 #print axioms conserved

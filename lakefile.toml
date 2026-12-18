@@ -1,7 +1,15 @@
 name = "kinetheorix"
-version = "0.1.0"
+version = "0.2.0"
 
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
 rev = "v4.24.0"
+
+[[lean_lib]]
+name = "PhysLean"
+srcDir = "vendor"
+roots = ["PhysLean.Units.Dimension"]
+
+[[lean_lib]]
+name = "PhysicsLib"

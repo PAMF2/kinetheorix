@@ -1,9 +1,9 @@
-//! Lower planar vectors to two real states before dimensional checking.
+//! Lower Cartesian vectors and rank-two tensors to real components before dimensional checking.
 use crate::{symbols, valid_name};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 pub fn lower(source: &str) -> Result<String, String> {
-    let mut vectors = HashSet::new();
+    let mut vectors: HashMap<&str, &[&str]> = HashMap::new();
     let mut scalars = HashSet::new();
     let mut out = String::new();
     let units = symbols("1");
@@ -17,12 +17,12 @@ pub fn lower(source: &str) -> Result<String, String> {
         let component = |name: &str, axis: &str| format!("KtxInternal{axis}_{name}");
         let resolve = |token: &str| -> Result<String, String> {
             if let Some((name, axis)) = token.split_once('.') {
-                if !vectors.contains(name) || !matches!(axis, "x" | "y") {
+                if !vectors.get(name).is_some_and(|axes| axes.contains(&axis)) {
                     return Err(error("unknown vector component"));
                 }
                 return Ok(component(name, axis));
             }
-            if vectors.contains(token) {
+            if vectors.contains_key(token) {
                 return Err(error("expected a scalar or vector component"));
             }
             Ok(token.to_owned())
@@ -38,11 +38,25 @@ pub fn lower(source: &str) -> Result<String, String> {
             scalars.insert(*name);
         }
         match words.as_slice() {
-            ["vector2", name, "=", unit @ ..] => {
-                if scalars.contains(name) || !valid_name(name, &units) || !vectors.insert(*name) {
+            [
+                kind @ ("vector2" | "vector3" | "tensor2" | "tensor3"),
+                name,
+                "=",
+                unit @ ..,
+            ] => {
+                let axes: &[&str] = match *kind {
+                    "vector2" => &["x", "y"],
+                    "vector3" => &["x", "y", "z"],
+                    "tensor2" => &["xx", "xy", "yx", "yy"],
+                    _ => &["xx", "xy", "xz", "yx", "yy", "yz", "zx", "zy", "zz"],
+                };
+                if scalars.contains(name)
+                    || !valid_name(name, &units)
+                    || vectors.insert(*name, axes).is_some()
+                {
                     return Err(error("invalid or duplicate vector"));
                 }
-                for axis in ["x", "y"] {
+                for axis in axes {
                     out.push_str(&format!(
                         "state {} = {}\n",
                         component(name, axis),
@@ -50,35 +64,48 @@ pub fn lower(source: &str) -> Result<String, String> {
                     ))
                 }
             }
-            ["rate", name, "=", rhs @ ..] if vectors.contains(name) => {
+            [kind @ ("rate" | "symmetry"), name, "=", rhs @ ..] if vectors.contains_key(name) => {
+                let axes = vectors[name];
                 let parts: Vec<_> = rhs.split(|t| *t == ",").collect();
-                if parts.len() != 2 {
-                    return Err(error("expected two rates separated by a comma"));
+                if parts.len() != axes.len() {
+                    return Err(error("component count must match the declared shape"));
                 }
-                for (axis, part) in ["x", "y"].into_iter().zip(parts) {
+                for (axis, part) in axes.iter().zip(parts) {
                     out.push_str(&format!(
-                        "rate {} = {}\n",
+                        "{kind} {} = {}\n",
                         component(name, axis),
                         scalar(part)?
                     ));
                 }
             }
-            ["conserve", op @ ("dot" | "det"), a, b] => {
-                if !vectors.contains(a) || !vectors.contains(b) {
-                    return Err(error("expected two declared vectors"));
+            [
+                verb @ ("conserve" | "observe"),
+                op @ ("dot" | "det" | "contract"),
+                a,
+                b,
+            ] => {
+                let axes = vectors
+                    .get(a)
+                    .ok_or_else(|| error("expected a vector or tensor"))?;
+                if vectors.get(b) != Some(axes) {
+                    return Err(error("incompatible component shapes"));
                 }
-                let (first, sign, second) = if *op == "dot" {
-                    ("x", "+", "y")
-                } else {
-                    ("y", "-", "x")
+                let expr = match (*op, axes.len()) {
+                    ("det", 2) => format!(
+                        "{} * {} - {} * {}",
+                        component(a, "x"),
+                        component(b, "y"),
+                        component(a, "y"),
+                        component(b, "x")
+                    ),
+                    ("dot", 2 | 3) | ("contract", 4 | 9) => axes
+                        .iter()
+                        .map(|k| format!("{} * {}", component(a, k), component(b, k)))
+                        .collect::<Vec<_>>()
+                        .join(" + "),
+                    _ => return Err(error("operation is not defined for this shape")),
                 };
-                out.push_str(&format!(
-                    "conserve {} * {} {sign} {} * {}\n",
-                    component(a, "x"),
-                    component(b, first),
-                    component(a, "y"),
-                    component(b, second)
-                ));
+                out.push_str(&format!("{verb} {expr}\n"))
             }
             _ => {
                 out.push_str(&scalar(&words)?);
@@ -97,12 +124,13 @@ pub fn readable(text: &str) -> String {
             name.push(ch);
             continue;
         }
-        if let Some(k) = name.strip_prefix("KtxInternalx_") {
+        if let Some((axis, k)) = name
+            .strip_prefix("KtxInternal")
+            .and_then(|n| n.split_once('_'))
+        {
             result.push_str(k);
-            result.push_str(".x")
-        } else if let Some(k) = name.strip_prefix("KtxInternaly_") {
-            result.push_str(k);
-            result.push_str(".y")
+            result.push('.');
+            result.push_str(axis)
         } else {
             result.push_str(&name)
         }

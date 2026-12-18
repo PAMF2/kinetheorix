@@ -8,10 +8,12 @@ mod algebra;
 mod ast;
 mod experiment;
 mod modules;
+mod noether;
 mod simulation;
 mod theorems;
 type Quantity = (Dim, String);
 mod dynamics;
+mod physlean;
 mod proof;
 mod vectors;
 fn symbols(one: &str) -> Symbols {
@@ -68,7 +70,7 @@ fn run() -> Result<(), String> {
     let args: Vec<_> = env::args().collect();
     if args.len() == 2 && matches!(args[1].as_str(), "--help" | "-h") {
         println!(
-            "Kinetheorix {}\n\ncheck FILE.phy                  Check dimensions only\nemit FILE.phy                   Generate Rust\nlean FILE.phy                   Inspect Lean source\nprove FILE.phy                  Check with Lean 4\nderive FILE.phy                 Differentiate along the flow\nsimulate FILE.phy SCENARIO.txt  Write a numerical trajectory as CSV\nexperiment FILE.phy DATA.csv    Analyze measurements (- reads stdin)\n\nExamples:\n  kinetheorix experiment examples/michelson.phy data/morley.csv\n  kinetheorix simulate examples/projectile.phy scenarios/air.txt\n  kinetheorix prove examples/mechanics.phy",
+            "Kinetheorix {}\n\ncheck FILE.phy                  Check dimensions only\nemit FILE.phy                   Generate Rust\nlean FILE.phy                   Inspect Lean source\nphyslean FILE.phy               Export model dimensions to PhysLean\nprove FILE.phy                  Check with Lean 4\nderive FILE.phy                 Differentiate along the flow\nsimulate FILE.phy SCENARIO.txt  Write a numerical trajectory as CSV\nexperiment FILE.phy DATA.csv    Analyze measurements (- reads stdin)\n\nExamples:\n  kinetheorix experiment examples/michelson.phy data/morley.csv\n  kinetheorix simulate examples/projectile.phy scenarios/air.txt\n  kinetheorix prove examples/mechanics.phy",
             env!("CARGO_PKG_VERSION")
         );
         return Ok(());
@@ -100,7 +102,7 @@ fn run() -> Result<(), String> {
         );
     }
     let [_, mode, path] = args.as_slice() else {
-        return Err("usage: kinetheorix check|emit|derive|lean|prove FILE.phy or simulate FILE.phy SCENARIO.txt or experiment FILE.phy DATA.csv".into());
+        return Err("usage: kinetheorix check|emit|derive|lean|physlean|prove FILE.phy or simulate FILE.phy SCENARIO.txt or experiment FILE.phy DATA.csv".into());
     };
     let source = modules::load(path)?;
     if mode == "check"
@@ -111,6 +113,11 @@ fn run() -> Result<(), String> {
     {
         experiment::parse(&source)?;
         println!("experiment dimensions OK");
+        return Ok(());
+    }
+    if mode == "physlean" {
+        let model = dynamics::parse(&source)?;
+        print!("{}", physlean::export(&model));
         return Ok(());
     }
     if mode == "derive" {
@@ -135,6 +142,9 @@ fn run() -> Result<(), String> {
                         | "state"
                         | "symbol"
                         | "vector2"
+                        | "vector3"
+                        | "tensor2"
+                        | "tensor3"
                         | "real"
                         | "prove"
                         | "assume"

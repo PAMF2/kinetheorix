@@ -1,0 +1,6 @@
+# Infinitesimal orthogonal change of frame: S' = W S - S W.
+# Components are xx, xy, yx, yy. The tensor need not be symmetric.
+symbol omega = Hz
+tensor2 stress = Pa
+rate stress = -omega*(stress.xy+stress.yx), omega*(stress.xx-stress.yy), omega*(stress.xx-stress.yy), omega*(stress.xy+stress.yx)
+conserve contract stress stress

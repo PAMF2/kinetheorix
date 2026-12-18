@@ -1,0 +1,5 @@
+# Precession around the z axis in a constant magnetic field.
+symbol omega = Hz
+vector3 spin = J*s
+rate spin = -omega*spin.y, omega*spin.x, 0*omega*spin.z
+conserve dot spin spin

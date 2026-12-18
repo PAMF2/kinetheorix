@@ -17,7 +17,16 @@ pub fn translate(source: &str) -> Result<String, String> {
     if source.lines().any(|line| {
         matches!(
             line.split_whitespace().next(),
-            Some("state" | "conserve" | "rate" | "vector2" | "lagrangian")
+            Some(
+                "state"
+                    | "conserve"
+                    | "rate"
+                    | "vector2"
+                    | "vector3"
+                    | "tensor2"
+                    | "tensor3"
+                    | "lagrangian"
+            )
         )
     }) {
         return crate::dynamics::translate(source);
@@ -103,13 +112,31 @@ pub fn translate(source: &str) -> Result<String, String> {
     ))
 }
 
+fn tool(name: &str) -> Command {
+    let exe = format!("{name}{}", std::env::consts::EXE_SUFFIX);
+    if let Some(path) = std::env::var_os("PATH")
+        && std::env::split_paths(&path).any(|p| p.join(&exe).is_file())
+    {
+        return Command::new(name);
+    }
+    if let Some(home) = std::env::var_os(if cfg!(windows) { "USERPROFILE" } else { "HOME" }) {
+        let path = std::path::PathBuf::from(home)
+            .join(".elan")
+            .join("bin")
+            .join(exe);
+        if path.is_file() {
+            return Command::new(path);
+        }
+    }
+    Command::new(name)
+}
 pub fn verify(theorem: &str) -> Result<(), String> {
     let mut cmd = if theorem.starts_with("import Mathlib") {
-        let mut lake = Command::new("lake");
+        let mut lake = tool("lake");
         lake.args(["env", "lean"]);
         lake
     } else {
-        Command::new("lean")
+        tool("lean")
     };
     let mut child = cmd
         .arg("--stdin")

@@ -204,27 +204,113 @@ pub fn derive(m: &Model) -> Result<String> {
     Ok(crate::vectors::readable(&out))
 }
 
-// For one autonomous coordinate, E = v dL/dv - L. Require that the
-// supplied flow satisfies the Euler-Lagrange equation identically.
-pub fn energy(m: &Model, q: &str, v: &str) -> Result<(String, String)> {
-    if m.equations.len() != 2 || q == v || !m.rates.contains_key(q) || !m.rates.contains_key(v) {
-        return Err("expected exactly one coordinate and its velocity".into());
-    }
-    let qdot = &m.equations.iter().find(|(name, _)| name == q).unwrap().1;
-    if !matches!(&qdot.node,Node::Name(name,_) if name==v) {
-        return Err(format!("expected rate {q} = {v}"));
+// Cartesian point symmetries at fixed time, with a common generator parameter.
+// Rust constructs the candidate. Lean independently checks its time derivative.
+pub fn variation(
+    m: &Model,
+    pairs: &[(&str, &str)],
+    generators: &BTreeMap<String, Expr>,
+    certificate: &mut Vec<crate::noether::Component>,
+) -> Result<(String, String, crate::Dim)> {
+    use std::collections::HashSet;
+    let axes: HashSet<_> = pairs.iter().flat_map(|&(q, v)| [q, v]).collect();
+    if pairs.is_empty()
+        || axes.len() != 2 * pairs.len()
+        || axes.len() != m.rates.len()
+        || !axes.iter().all(|s| m.rates.contains_key(*s))
+    {
+        return Err("each state must occur once in a coordinate-velocity pair".into());
     }
     if m.invariant.dim != [1, 2, -2, 0, 0, 0, 0] {
         return Err("Lagrangian must have energy dimensions".into());
     }
-    let l = Poly::from_expr(&m.invariant)?;
-    let p = l.partial(v)?;
-    let residual = p.dt(m)?.add(&l.partial(q)?, -1)?;
-    if !residual.terms.is_empty() {
-        return Err(format!("Euler-Lagrange residual: {}", residual.show()));
+    if generators
+        .keys()
+        .any(|key| !pairs.iter().any(|(q, _)| q == key))
+    {
+        return Err("symmetry components must refer to coordinates".into());
     }
-    let e = Poly::name(v).mul(&p)?.add(&l, -1)?;
-    Ok((p.show(), e.show()))
+    let l = Poly::from_expr(&m.invariant)?;
+    let mut report = String::new();
+    let mut energy = l.mul(&Poly::constant(-1))?;
+    let mut charge = Poly::constant(0);
+    let mut delta = Poly::constant(0);
+    let mut expected = None;
+    for &(q, v) in pairs {
+        let qdot = &m.equations.iter().find(|(name, _)| name == q).unwrap().1;
+        if !matches!(&qdot.node,Node::Name(name,_) if name==v) {
+            return Err(format!("expected rate {q} = {v}"));
+        }
+        let p = l.partial(v)?;
+        let force = l.partial(q)?;
+        let residual = p.dt(m)?.add(&force, -1)?;
+        if !residual.terms.is_empty() {
+            return Err(format!(
+                "Euler-Lagrange residual: {} for {q}",
+                residual.show()
+            ));
+        }
+        if pairs.len() == 1 {
+            report.push_str(&format!("p = {}\n", p.show()))
+        } else {
+            report.push_str(&format!("p[{q}] = {}\n", p.show()))
+        }
+        energy = energy.add(&p.mul(&Poly::name(v))?, 1)?;
+        if !generators.is_empty() {
+            let xi = match generators.get(q) {
+                Some(g) => Poly::from_expr(g)?,
+                None => Poly::constant(0),
+            };
+            let tree = |p: &Poly| {
+                crate::ast::parse(&crate::ast::lex(&p.show()), &m.vars, crate::ast::Mode::Real)
+            };
+            certificate.push(crate::noether::Component {
+                momentum: tree(&p)?,
+                force: tree(&force)?,
+                generator: tree(&xi)?,
+                rate: tree(&xi.dt(m)?)?,
+            });
+        }
+        if let Some(generator) = generators.get(q) {
+            let mut dim = m.invariant.dim;
+            for (i, d) in dim.iter_mut().enumerate() {
+                *d = d
+                    .checked_sub(m.vars[v].0[i])
+                    .and_then(|x| x.checked_add(generator.dim[i]))
+                    .ok_or(OVERFLOW)?;
+            }
+            if expected.replace(dim).is_some_and(|prev| prev != dim) {
+                return Err("incompatible symmetry parameter dimensions".into());
+            }
+            let xi = Poly::from_expr(generator)?;
+            for (_, speed) in pairs {
+                if !xi.partial(speed)?.terms.is_empty() {
+                    return Err("point generators cannot depend on velocities".into());
+                }
+            }
+            delta = delta
+                .add(&force.mul(&xi)?, 1)?
+                .add(&p.mul(&xi.dt(m)?)?, 1)?;
+            charge = charge.add(&p.mul(&xi)?, 1)?;
+        }
+    }
+    report.push_str("Euler-Lagrange residual = 0\n");
+    if let Some(dim) = expected {
+        if !delta.terms.is_empty() {
+            return Err(format!("broken symmetry: delta L = {}", delta.show()));
+        }
+        if charge.terms.is_empty() {
+            return Err("trivial zero Noether charge".into());
+        }
+        report.push_str(&format!(
+            "delta L = 0\nNoether charge = {}\n",
+            charge.show()
+        ));
+        Ok((report, charge.show(), dim))
+    } else {
+        report.push_str(&format!("E = {}\n", energy.show()));
+        Ok((report, energy.show(), m.invariant.dim))
+    }
 }
 
 #[cfg(test)]

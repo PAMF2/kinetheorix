@@ -1,0 +1,12 @@
+# Energy of two identical masses joined by a spring.
+symbol mass = kg
+symbol omega = Hz
+state x = m
+state y = m
+state vx = m/s
+state vy = m/s
+rate x = vx
+rate y = vy
+rate vx = -omega^2*(x-y)
+rate vy = omega^2*(x-y)
+lagrangian x vx, y vy = mass*(vx^2+vy^2-omega^2*(x-y)^2)/2

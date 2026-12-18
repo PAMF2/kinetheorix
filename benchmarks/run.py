@@ -6,6 +6,7 @@ import math
 import os
 from pathlib import Path
 import platform
+import re
 import statistics
 import subprocess
 import tempfile
@@ -107,12 +108,41 @@ def latency():
     return report
 
 
+def rotation():
+    output, _ = run("simulate", "examples/noether_rotation.phy", "scenarios/noether.txt")
+    rows = list(csv.reader(output.splitlines()))[1:]
+    require(len(rows) == 1001, "incomplete rotation trajectory")
+    errors = [abs(float(row[-2]) - 2.0) for row in rows]
+    require(all(error < 1e-9 for error in errors), "angular momentum drift")
+    run("derive", "benchmarks/broken_rotation.phy", failure="broken symmetry: delta L")
+    return dict(steps=len(rows)-1, max_absolute_error=max(errors), broken_symmetry_rejected=True)
+
+
+def audit(path, prefix, count):
+    output = subprocess.check_output(["lake", "env", "lean", path], cwd=ROOT,
+                                     encoding="utf-8", timeout=300)
+    names = []
+    for name, axioms in re.findall(r"'([^']+)' depends on axioms: \[(.*?)\]", output):
+        require(name.startswith(prefix) and set(axioms.split(", ")) <=
+                {"propext", "Classical.choice", "Quot.sound"}, output)
+        names.append(name)
+    require(len(set(names)) == count, output)
+    return names
+
+
 def proofs():
     results = {}
     artifacts = ROOT / "target" / "lean-sources"
     artifacts.mkdir(exist_ok=True)
+    subprocess.run(["lake", "build", "PhysicsLib"], cwd=ROOT, check=True, timeout=900)
+    results["library"] = audit("PhysicsLib.lean", "Kinetheorix.", 5)
+    dimensions_file = artifacts / "Dimensions.lean"
+    source, _ = run("physlean", "examples/noether_rotation.phy")
+    dimensions_file.write_text(source, encoding="utf-8")
+    results["dimensions"] = audit(dimensions_file, "KtxExport.", 7)
     for name in ("work impulse boost gravity_energy angular quantum oscillator spring lagrange "
-                 "mechanics pendulum_theory total_energy").split():
+                 "mechanics pendulum_theory total_energy coupled_energy noether_translation "
+                 "noether_rotation precession rotating_tensor").split():
         path = f"examples/{name}.phy"
         source, _ = run("lean", path)
         names = [line.split()[-1] for line in source.splitlines() if line.startswith("#print axioms ")]
@@ -144,6 +174,7 @@ def main():
             report["dimensions"] = dimensions(Path(folder))
             report["rk4"] = numerical(Path(folder))
         report["michelson"] = measurements()
+        report["rotation"] = rotation()
         report["cli"] = latency()
     file = ROOT / "target" / ("proofs.json" if args.proofs else "benchmarks.json")
     file.write_text(json.dumps(report, indent=2)+"\n", encoding="utf-8")

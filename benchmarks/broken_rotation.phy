@@ -1,0 +1,14 @@
+# This rotation is not a symmetry of an anisotropic spring.
+symbol mass = kg
+symbol omega = Hz
+state x = m
+state y = m
+state vx = m/s
+state vy = m/s
+rate x = vx
+rate y = vy
+rate vx = -omega^2*x
+rate vy = -2*omega^2*y
+symmetry x = -y
+symmetry y = x
+lagrangian x vx, y vy = mass*(vx^2 + vy^2 - omega^2*(x^2+2*y^2))/2
