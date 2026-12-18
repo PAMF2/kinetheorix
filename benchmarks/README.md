@@ -21,6 +21,16 @@ Every push and pull request runs the first suite on Windows and Linux. The Linux
 
 The 700 dimensional checks are generated regression cases, not 700 independent physics theorems. The theorem suite tests known examples, not discovery of new physics. It measures the Kinetheorix pipeline, not performance relative to Lean itself.
 
+## Continuous integration snapshot
+
+[CI run 50196914329](https://github.com/PAMF2/kinetheorix/actions/runs/50196914329) tested commit [a3c1e4f](https://github.com/PAMF2/kinetheorix/commit/a3c1e4f579dc01877d6b577216cc5e0c5a74c281). The raw reports are preserved here so that they remain readable after the run artifacts expire.
+
+- [Lean outcomes and individual timings](reference/proofs.json)
+- [Linux accuracy and latency](reference/linux.json)
+- [Windows accuracy and latency](reference/windows.json)
+
+The runners have different environments. These results describe each run independently.
+
 ## Local reference run
 
 [Raw Windows x64 results](windows-baseline.json) include the Rust toolchain and all five step sizes. The oscillator starts at x = 1 m, v = 0 with angular frequency 1 rad/s and mass 2 kg. At each sampled time we compare to cos(t) and −sin(t). The reported order is log₂ of the ratio of successive maximum absolute position errors.

@@ -336,6 +336,10 @@ The compiler tracks integer exponents in the order [kg, m, s, A, K, mol, cd]. Pr
 
 The numerical backend generates Rust. The symbolic and dynamics backends generate Lean proofs. Measurement analysis is a separate experimental data path.
 
+## Contributing
+
+See the [contribution guide](CONTRIBUTING.md) for examples, tests and reporting requirements.
+
 ## License
 
 [MIT](LICENSE).
