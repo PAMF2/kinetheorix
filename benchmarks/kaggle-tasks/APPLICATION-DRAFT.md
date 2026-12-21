@@ -1,7 +1,7 @@
 # Partnership form — suggested answers (Kinetheorix)
 
 Status: DRAFT. Fields marked [FILL] need the applicant's personal/org data.
-Everything else is grounded in the repo at commit `3b35d97` (30/30 oracles green).
+Everything else is grounded in the repo at commit `20104fe` (30/30 oracles green).
 
 ## Identity (applicant fills)
 
@@ -16,7 +16,7 @@ Everything else is grounded in the repo at commit `3b35d97` (30/30 oracles green
 
 ## Expertise links
 
-- Repo: https://github.com/PAMF2/kinetheorix (commit `3b35d97`)
+- Repo: https://github.com/PAMF2/kinetheorix (commit `20104fe`)
 - Task package: `benchmarks/kaggle-tasks/` — 30 tasks, each with
   `instruction.md`, generated `tests.sh`, `task.json`; shared `run.sh`
   and `environment/Dockerfile`
