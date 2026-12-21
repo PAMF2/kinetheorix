@@ -19,7 +19,7 @@ Frozen tolerance: trajectory matches analytic exponential within 1e-9 K at 1000 
 
 ## Hidden checks (private)
 
-Hidden k/room values; observe column checked.
+Variant scenarios/cooling-fast.txt (k=0.04) must match analytic exponential; observe column checked.
 
 ## Oracle / noop
 

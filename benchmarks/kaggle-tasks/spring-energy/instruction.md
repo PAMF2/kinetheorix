@@ -19,7 +19,7 @@ Frozen tolerance: same as oscillator-energy; Lean allows only propext, Classical
 
 ## Hidden checks (private)
 
-Mutated mass/omega; missing 1/2 factor must fail proof.
+Variant scenarios/spring-fast.txt (mass=2, omega=2) must match analytic trajectory; missing 1/2 factor must fail proof.
 
 ## Oracle / noop
 

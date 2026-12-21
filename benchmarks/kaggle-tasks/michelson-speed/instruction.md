@@ -19,7 +19,7 @@ Frozen tolerance: mean and sample SD agree with Python within 1e-5 m/s over 100 
 
 ## Hidden checks (private)
 
-Holdout resampled rows; km/s-minus-299000 encoding must be decoded from file.
+Holdout holdout/morley_holdout.csv (seed-42 resample, 50 rows); km/s-minus-299000 encoding must be decoded from file.
 
 ## Oracle / noop
 

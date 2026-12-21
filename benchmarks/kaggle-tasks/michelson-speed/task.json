@@ -5,6 +5,6 @@
   "source": "examples/michelson.phy",
   "tolerance": "mean and sample SD agree with Python within 1e-5 m/s over 100 rows",
   "checks": "cargo run -- experiment solution.phy data/morley.csv",
-  "hidden": "Holdout resampled rows; km/s-minus-299000 encoding must be decoded from file.",
+  "hidden": "Holdout holdout/morley_holdout.csv (seed-42 resample, 50 rows); km/s-minus-299000 encoding must be decoded from file.",
   "display": "examples/michelson.phy"
 }

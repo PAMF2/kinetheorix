@@ -19,7 +19,7 @@ Frozen tolerance: g within 1e-4 m/s^2 of 9.80665 on small-amplitude rows.
 
 ## Hidden checks (private)
 
-Holdout lengths/cycle counts with rounding; large-amplitude rows excluded by theory scope.
+Holdout holdout/pendulum_holdout.csv (L=0.75/1.5/2.5, g within 1e-4); large-amplitude rows excluded by theory scope.
 
 ## Oracle / noop
 

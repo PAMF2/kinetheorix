@@ -6,5 +6,5 @@
   "display": "the michelson.phy experiment pattern (input/measure/reference)",
   "tolerance": "per-row g within 1e-9 of 9.81 m/s^2 on public rows; mean within 1e-5 on holdout rows",
   "checks": "cargo run -- experiment solution.phy data/fall_public.csv",
-  "hidden": "Holdout times/speeds; decoy columns ignored; SI magnitudes required."
+  "hidden": "Holdout holdout/fall_holdout.csv (t=6..10 s, g=9.81 exact); decoy columns ignored; SI magnitudes required."
 }

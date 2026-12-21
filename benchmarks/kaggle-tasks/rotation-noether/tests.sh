@@ -4,6 +4,7 @@
 # Run from the repository root.
 set -u
 : "${SOLUTION:?set SOLUTION to the candidate solution.phy}"
+cargo run -- simulate "$SOLUTION" scenarios/noether.txt || exit 1
 cargo run -- derive "$SOLUTION" || exit 1
 cargo run -- prove "$SOLUTION" || exit 1
 echo "PASS rotation-noether"

@@ -19,7 +19,7 @@ Frozen tolerance: per-row g within 1e-9 of 9.81 m/s^2 on public rows; mean withi
 
 ## Hidden checks (private)
 
-Holdout times/speeds; decoy columns ignored; SI magnitudes required.
+Holdout holdout/fall_holdout.csv (t=6..10 s, g=9.81 exact); decoy columns ignored; SI magnitudes required.
 
 ## Oracle / noop
 

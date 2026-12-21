@@ -5,6 +5,6 @@
   "source": "examples/spring.phy",
   "tolerance": "same as oscillator-energy; Lean allows only propext, Classical.choice, Quot.sound",
   "checks": "cargo run -- simulate solution.phy scenarios/spring.txt; cargo run -- prove solution.phy",
-  "hidden": "Mutated mass/omega; missing 1/2 factor must fail proof.",
+  "hidden": "Variant scenarios/spring-fast.txt (mass=2, omega=2) must match analytic trajectory; missing 1/2 factor must fail proof.",
   "display": "examples/spring.phy"
 }

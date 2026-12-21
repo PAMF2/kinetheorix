@@ -12,14 +12,14 @@ Do not hardcode expected numbers. Every line must pass dimensional analysis.
 Run from the repository root with the candidate at `$SOLUTION`:
 
 ```sh
-cargo run -- derive solution.phy; cargo run -- prove solution.phy
+cargo run -- simulate solution.phy scenarios/noether.txt; cargo run -- derive solution.phy; cargo run -- prove solution.phy
 ```
 
-Frozen tolerance: derives mass*(x*vy - y*vx); Lean checks value equal at any two times.
+Frozen tolerance: charge mass*(x*vy - y*vx) numerically flat (change 0) and Lean-equal at any two times.
 
 ## Hidden checks (private)
 
-Unequal-stiffness variant must fail symbolic symmetry check.
+Variant mass/charge values in hidden scenarios; unequal-stiffness variant must fail symbolic symmetry check.
 
 ## Oracle / noop
 
