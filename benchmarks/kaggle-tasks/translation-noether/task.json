@@ -1,0 +1,10 @@
+{
+  "slug": "translation-noether",
+  "family": "prove",
+  "field": "classical mechanics",
+  "source": "examples/noether_translation.phy",
+  "tolerance": "total momentum conserved; Lean succeeds",
+  "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+  "hidden": "Unequal-mass variant must fail derive.",
+  "display": "examples/noether_translation.phy"
+}

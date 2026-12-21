@@ -1,0 +1,10 @@
+{
+  "slug": "tensor-rotation",
+  "family": "prove",
+  "field": "continuum mechanics",
+  "source": "examples/rotating_tensor.phy",
+  "tolerance": "contract(stress,stress) conserved under infinitesimal orthogonal frame change",
+  "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+  "hidden": "Non-orthogonal frame variant must fail derive.",
+  "display": "examples/rotating_tensor.phy"
+}

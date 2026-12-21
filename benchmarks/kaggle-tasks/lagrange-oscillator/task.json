@@ -1,0 +1,10 @@
+{
+  "slug": "lagrange-oscillator",
+  "family": "prove",
+  "field": "classical mechanics",
+  "source": "examples/lagrange.phy",
+  "tolerance": "E = v*p - L conserved; polynomial identity residual zero",
+  "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+  "hidden": "Non-autonomous Lagrangian variant must report nonzero residual.",
+  "display": "examples/lagrange.phy"
+}

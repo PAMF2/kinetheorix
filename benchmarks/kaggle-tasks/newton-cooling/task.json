@@ -1,0 +1,10 @@
+{
+  "slug": "newton-cooling",
+  "family": "model",
+  "field": "thermodynamics",
+  "source": "examples/cooling.phy",
+  "tolerance": "trajectory matches analytic exponential within 1e-9 K at 1000 steps",
+  "checks": "cargo run -- simulate solution.phy scenarios/cooling.txt",
+  "hidden": "Hidden k/room values; observe column checked.",
+  "display": "examples/cooling.phy"
+}

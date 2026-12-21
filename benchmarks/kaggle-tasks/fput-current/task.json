@@ -1,0 +1,10 @@
+{
+  "slug": "fput-current",
+  "family": "prove",
+  "field": "statistical mechanics",
+  "source": "examples/fput_current.phy",
+  "tolerance": "initial slope 1.5 W/s within 1e-6 via forward difference on 3 RK4 samples",
+  "checks": "cargo run -- simulate solution.phy scenarios/fput.txt; cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+  "hidden": "Mutated stiff/beta; nonzero total momentum variant.",
+  "display": "examples/fput_current.phy"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "wave-ring-4",
+  "family": "prove",
+  "field": "waves",
+  "source": "examples/wave_ring.phy",
+  "tolerance": "positions within 1e-8 m of (a,0,-a,0), energy within 1e-9 J of 2 J over 1001 samples",
+  "checks": "cargo run -- simulate solution.phy scenarios/wave_ring.txt; cargo run -- prove solution.phy",
+  "hidden": "Hidden 3-8 site rings; standing-wave nodes mutated.",
+  "display": "examples/wave_ring.phy"
+}

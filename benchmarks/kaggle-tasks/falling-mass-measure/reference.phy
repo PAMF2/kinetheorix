@@ -1,0 +1,6 @@
+# Reference (private): constant-acceleration fall, measures g per row.
+input time = s
+input speed = m/s
+positive time
+measure speed/time
+reference 9.81*m/s^2

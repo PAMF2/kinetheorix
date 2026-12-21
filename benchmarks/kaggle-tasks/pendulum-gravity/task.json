@@ -1,0 +1,10 @@
+{
+  "slug": "pendulum-gravity",
+  "family": "measure",
+  "field": "mechanics",
+  "source": "examples/pendulum.phy",
+  "tolerance": "g within 1e-4 m/s^2 of 9.80665 on small-amplitude rows",
+  "checks": "cargo run -- experiment solution.phy data/pendulum_public.csv",
+  "hidden": "Holdout lengths/cycle counts with rounding; large-amplitude rows excluded by theory scope.",
+  "display": "examples/pendulum.phy"
+}

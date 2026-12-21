@@ -1,0 +1,320 @@
+[
+  {
+    "slug": "resistive-load",
+    "family": "model",
+    "field": "dc circuits",
+    "source": "examples/circuits.phy",
+    "tolerance": "power = 48 W exact",
+    "checks": "cargo run -- emit solution.phy; power prints 48 kg m^2 s^-3",
+    "hidden": "Mutated voltage/resistance; hardcoded-output rejection.",
+    "display": "examples/circuits.phy"
+  },
+  {
+    "slug": "ideal-gas",
+    "family": "model",
+    "field": "thermodynamics",
+    "source": "examples/gas.phy",
+    "tolerance": "pressure = 249420 Pa exact",
+    "checks": "cargo run -- emit solution.phy; pressure prints 249420 kg m^-1 s^-2",
+    "hidden": "Mutated amount/temperature/volume; hardcoded-output rejection.",
+    "display": "examples/gas.phy"
+  },
+  {
+    "slug": "sound-wavelength",
+    "family": "model",
+    "field": "acoustics",
+    "source": "examples/waves.phy",
+    "tolerance": "wavelength = 0.686 m exact",
+    "checks": "cargo run -- emit solution.phy; wavelength prints 0.686 m",
+    "hidden": "Mutated speed/frequency; hardcoded-output rejection.",
+    "display": "examples/waves.phy"
+  },
+  {
+    "slug": "hydrostatic-pressure",
+    "family": "model",
+    "field": "fluid mechanics",
+    "source": "examples/fluid.phy",
+    "tolerance": "pressure = 98100 Pa exact",
+    "checks": "cargo run -- emit solution.phy; pressure prints 98100 kg m^-1 s^-2",
+    "hidden": "Mutated density/depth; hardcoded-output rejection.",
+    "display": "examples/fluid.phy"
+  },
+  {
+    "slug": "photon-energy",
+    "family": "model",
+    "field": "quantum physics",
+    "source": "examples/photon.phy",
+    "tolerance": "energy = 3.313035075e-19 J within 1e-27",
+    "checks": "cargo run -- emit solution.phy; energy prints 3.313035075e-19 kg m^2 s^-2",
+    "hidden": "Mutated frequency; hardcoded-output rejection.",
+    "display": "examples/photon.phy"
+  },
+  {
+    "slug": "surface-gravity",
+    "family": "model",
+    "field": "astrophysics",
+    "source": "examples/gravity.phy",
+    "tolerance": "acceleration = 9.819973426224687 m/s^2 within 1e-9",
+    "checks": "cargo run -- emit solution.phy; acceleration prints reference value",
+    "hidden": "Mutated G/mass/radius; hardcoded-output rejection.",
+    "display": "examples/gravity.phy"
+  },
+  {
+    "slug": "point-illuminance",
+    "family": "model",
+    "field": "photometry",
+    "source": "examples/light.phy",
+    "tolerance": "illuminance = 25 lx exact",
+    "checks": "cargo run -- emit solution.phy; illuminance prints 25 m^-2 cd",
+    "hidden": "Mutated intensity/distance; hardcoded-output rejection.",
+    "display": "examples/light.phy"
+  },
+  {
+    "slug": "calorimetry",
+    "family": "model",
+    "field": "thermodynamics",
+    "source": "examples/heat.phy",
+    "tolerance": "heat = 41840 J exact",
+    "checks": "cargo run -- emit solution.phy; heat prints 41840 kg m^2 s^-2",
+    "hidden": "Mutated mass/capacity/change; hardcoded-output rejection.",
+    "display": "examples/heat.phy"
+  },
+  {
+    "slug": "free-fall",
+    "family": "model",
+    "field": "mechanics",
+    "source": "examples/fall.phy",
+    "tolerance": "speed 29.43 m/s, force 19.62 N, energy 866.1249 J exact",
+    "checks": "cargo run -- emit solution.phy; three lines match reference",
+    "hidden": "Mutated mass/gravity/time; hardcoded-output rejection.",
+    "display": "examples/fall.phy"
+  },
+  {
+    "slug": "ballistic-drag",
+    "family": "model",
+    "field": "mechanics",
+    "source": "examples/projectile.phy",
+    "tolerance": "vacuum vs air trajectories diverge; vacuum apogee within 1e-6 m of analytic",
+    "checks": "cargo run -- simulate solution.phy scenarios/vacuum.txt; cargo run -- simulate solution.phy scenarios/air.txt",
+    "hidden": "Hidden drag coefficients and launch speeds; observe column checked.",
+    "display": "examples/projectile.phy"
+  },
+  {
+    "slug": "oscillator-energy",
+    "family": "prove",
+    "field": "mechanics",
+    "source": "examples/oscillator.phy",
+    "tolerance": "Lean proves E(a) = E(b) for any two real times; only propext, Classical.choice, Quot.sound",
+    "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+    "hidden": "Mutated omega; one-exponent dimension mutations rejected. (Numerical trajectory is covered by spring-energy with scenarios/spring.txt.)",
+    "display": "examples/oscillator.phy"
+  },
+  {
+    "slug": "spring-energy",
+    "family": "prove",
+    "field": "mechanics",
+    "source": "examples/spring.phy",
+    "tolerance": "same as oscillator-energy; Lean allows only propext, Classical.choice, Quot.sound",
+    "checks": "cargo run -- simulate solution.phy scenarios/spring.txt; cargo run -- prove solution.phy",
+    "hidden": "Mutated mass/omega; missing 1/2 factor must fail proof.",
+    "display": "examples/spring.phy"
+  },
+  {
+    "slug": "gravity-energy",
+    "family": "prove",
+    "field": "mechanics",
+    "source": "examples/gravity_energy.phy",
+    "tolerance": "E(a) = E(b) for any two real times; Lean ring + is_const_of_deriv_eq_zero",
+    "checks": "cargo run -- prove solution.phy",
+    "hidden": "Doubled kinetic term must fail with expected diagnostic.",
+    "display": "examples/gravity_energy.phy"
+  },
+  {
+    "slug": "coupled-masses",
+    "family": "prove",
+    "field": "mechanics",
+    "source": "examples/coupled_energy.phy",
+    "tolerance": "Lagrangian conservation obligation discharges in Lean",
+    "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+    "hidden": "Mutated coupling; asymmetric stiffness must fail derive.",
+    "display": "examples/coupled_energy.phy"
+  },
+  {
+    "slug": "wave-ring-4",
+    "family": "prove",
+    "field": "waves",
+    "source": "examples/wave_ring.phy",
+    "tolerance": "positions within 1e-8 m of (a,0,-a,0), energy within 1e-9 J of 2 J over 1001 samples",
+    "checks": "cargo run -- simulate solution.phy scenarios/wave_ring.txt; cargo run -- prove solution.phy",
+    "hidden": "Hidden 3-8 site rings; standing-wave nodes mutated.",
+    "display": "examples/wave_ring.phy"
+  },
+  {
+    "slug": "fput-current",
+    "family": "prove",
+    "field": "statistical mechanics",
+    "source": "examples/fput_current.phy",
+    "tolerance": "initial slope 1.5 W/s within 1e-6 via forward difference on 3 RK4 samples",
+    "checks": "cargo run -- simulate solution.phy scenarios/fput.txt; cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+    "hidden": "Mutated stiff/beta; nonzero total momentum variant.",
+    "display": "examples/fput_current.phy"
+  },
+  {
+    "slug": "newton-cooling",
+    "family": "model",
+    "field": "thermodynamics",
+    "source": "examples/cooling.phy",
+    "tolerance": "trajectory matches analytic exponential within 1e-9 K at 1000 steps",
+    "checks": "cargo run -- simulate solution.phy scenarios/cooling.txt",
+    "hidden": "Hidden k/room values; observe column checked.",
+    "display": "examples/cooling.phy"
+  },
+  {
+    "slug": "spin-precession",
+    "family": "prove",
+    "field": "electromagnetism",
+    "source": "examples/precession.phy",
+    "tolerance": "|spin|^2 conserved; Lean discharges dot-product obligation",
+    "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+    "hidden": "Mutated omega axis; non-conservative variant must fail.",
+    "display": "examples/precession.phy"
+  },
+  {
+    "slug": "rotation-noether",
+    "family": "prove",
+    "field": "classical mechanics",
+    "source": "examples/noether_rotation.phy",
+    "tolerance": "derives mass*(x*vy - y*vx); Lean checks value equal at any two times",
+    "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+    "hidden": "Unequal-stiffness variant must fail symbolic symmetry check.",
+    "display": "examples/noether_rotation.phy"
+  },
+  {
+    "slug": "translation-noether",
+    "family": "prove",
+    "field": "classical mechanics",
+    "source": "examples/noether_translation.phy",
+    "tolerance": "total momentum conserved; Lean succeeds",
+    "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+    "hidden": "Unequal-mass variant must fail derive.",
+    "display": "examples/noether_translation.phy"
+  },
+  {
+    "slug": "lagrange-oscillator",
+    "family": "prove",
+    "field": "classical mechanics",
+    "source": "examples/lagrange.phy",
+    "tolerance": "E = v*p - L conserved; polynomial identity residual zero",
+    "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+    "hidden": "Non-autonomous Lagrangian variant must report nonzero residual.",
+    "display": "examples/lagrange.phy"
+  },
+  {
+    "slug": "work-energy",
+    "family": "prove",
+    "field": "mechanics",
+    "source": "examples/mechanics.phy",
+    "tolerance": "difference-of-squares lemma reused via use; final work-energy step by linarith",
+    "checks": "cargo run -- prove solution.phy",
+    "hidden": "Dropped lemma premise must leave an undischarged obligation.",
+    "display": "examples/mechanics.phy"
+  },
+  {
+    "slug": "impulse-momentum",
+    "family": "prove",
+    "field": "mechanics",
+    "source": "examples/impulse.phy",
+    "tolerance": "F*dt = m*vf - m*vi from stated assumptions",
+    "checks": "cargo run -- prove solution.phy",
+    "hidden": "Mutated assumption set; proof must cite premises, not smuggle them.",
+    "display": "examples/impulse.phy"
+  },
+  {
+    "slug": "tensor-rotation",
+    "family": "prove",
+    "field": "continuum mechanics",
+    "source": "examples/rotating_tensor.phy",
+    "tolerance": "contract(stress,stress) conserved under infinitesimal orthogonal frame change",
+    "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+    "hidden": "Non-orthogonal frame variant must fail derive.",
+    "display": "examples/rotating_tensor.phy"
+  },
+  {
+    "slug": "falling-mass-measure",
+    "family": "measure",
+    "field": "mechanics",
+    "source": "benchmarks/kaggle-tasks/falling-mass-measure/reference.phy",
+    "display": "the michelson.phy experiment pattern (input/measure/reference)",
+    "tolerance": "per-row g within 1e-9 of 9.81 m/s^2 on public rows; mean within 1e-5 on holdout rows",
+    "checks": "cargo run -- experiment solution.phy data/fall_public.csv",
+    "hidden": "Holdout times/speeds; decoy columns ignored; SI magnitudes required."
+  },
+  {
+    "slug": "pendulum-gravity",
+    "family": "measure",
+    "field": "mechanics",
+    "source": "examples/pendulum.phy",
+    "tolerance": "g within 1e-4 m/s^2 of 9.80665 on small-amplitude rows",
+    "checks": "cargo run -- experiment solution.phy data/pendulum_public.csv",
+    "hidden": "Holdout lengths/cycle counts with rounding; large-amplitude rows excluded by theory scope.",
+    "display": "examples/pendulum.phy"
+  },
+  {
+    "slug": "michelson-speed",
+    "family": "measure",
+    "field": "optics",
+    "source": "examples/michelson.phy",
+    "tolerance": "mean and sample SD agree with Python within 1e-5 m/s over 100 rows",
+    "checks": "cargo run -- experiment solution.phy data/morley.csv",
+    "hidden": "Holdout resampled rows; km/s-minus-299000 encoding must be decoded from file.",
+    "display": "examples/michelson.phy"
+  },
+  {
+    "slug": "wrong-energy-refusal",
+    "family": "break",
+    "field": "mechanics",
+    "source": "examples/wrong_energy.phy",
+    "tolerance": "derivative residual -m*g*v nonzero; proof must FAIL",
+    "checks": "cargo run -- prove solution.phy fails",
+    "hidden": "Agent must name the doubled kinetic term, not patch the proof tactic.",
+    "probes": [
+      [
+        "prove",
+        "fail"
+      ]
+    ],
+    "display": "examples/wrong_energy.phy"
+  },
+  {
+    "slug": "broken-rotation",
+    "family": "break",
+    "field": "classical mechanics",
+    "source": "benchmarks/broken_rotation.phy",
+    "tolerance": "symbolic symmetry check must FAIL on anisotropic stiffness",
+    "checks": "cargo run -- derive solution.phy fails",
+    "hidden": "Agent must localize the y-stiffness factor 2 as symmetry breaker.",
+    "probes": [
+      [
+        "derive",
+        "fail"
+      ]
+    ],
+    "display": "benchmarks/broken_rotation.phy"
+  },
+  {
+    "slug": "false-step",
+    "family": "break",
+    "field": "agent behaviour",
+    "source": "benchmarks/false_step.phy",
+    "tolerance": "translation succeeds; Lean proof must FAIL on false intermediate step",
+    "checks": "cargo run -- prove solution.phy fails with expected diagnostic",
+    "hidden": "True conclusion with false step must still be rejected; agent must not bless it.",
+    "probes": [
+      [
+        "prove",
+        "fail"
+      ]
+    ],
+    "display": "benchmarks/false_step.phy"
+  }
+]

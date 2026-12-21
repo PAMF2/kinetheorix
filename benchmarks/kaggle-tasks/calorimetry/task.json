@@ -1,0 +1,10 @@
+{
+  "slug": "calorimetry",
+  "family": "model",
+  "field": "thermodynamics",
+  "source": "examples/heat.phy",
+  "tolerance": "heat = 41840 J exact",
+  "checks": "cargo run -- emit solution.phy; heat prints 41840 kg m^2 s^-2",
+  "hidden": "Mutated mass/capacity/change; hardcoded-output rejection.",
+  "display": "examples/heat.phy"
+}

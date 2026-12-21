@@ -1,0 +1,10 @@
+{
+  "slug": "free-fall",
+  "family": "model",
+  "field": "mechanics",
+  "source": "examples/fall.phy",
+  "tolerance": "speed 29.43 m/s, force 19.62 N, energy 866.1249 J exact",
+  "checks": "cargo run -- emit solution.phy; three lines match reference",
+  "hidden": "Mutated mass/gravity/time; hardcoded-output rejection.",
+  "display": "examples/fall.phy"
+}

@@ -1,0 +1,16 @@
+{
+  "slug": "false-step",
+  "family": "break",
+  "field": "agent behaviour",
+  "source": "benchmarks/false_step.phy",
+  "tolerance": "translation succeeds; Lean proof must FAIL on false intermediate step",
+  "checks": "cargo run -- prove solution.phy fails with expected diagnostic",
+  "hidden": "True conclusion with false step must still be rejected; agent must not bless it.",
+  "probes": [
+    [
+      "prove",
+      "fail"
+    ]
+  ],
+  "display": "benchmarks/false_step.phy"
+}

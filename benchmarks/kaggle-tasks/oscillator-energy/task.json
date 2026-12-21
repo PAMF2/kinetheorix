@@ -1,0 +1,10 @@
+{
+  "slug": "oscillator-energy",
+  "family": "prove",
+  "field": "mechanics",
+  "source": "examples/oscillator.phy",
+  "tolerance": "Lean proves E(a) = E(b) for any two real times; only propext, Classical.choice, Quot.sound",
+  "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+  "hidden": "Mutated omega; one-exponent dimension mutations rejected. (Numerical trajectory is covered by spring-energy with scenarios/spring.txt.)",
+  "display": "examples/oscillator.phy"
+}

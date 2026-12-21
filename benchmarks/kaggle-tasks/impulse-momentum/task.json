@@ -1,0 +1,10 @@
+{
+  "slug": "impulse-momentum",
+  "family": "prove",
+  "field": "mechanics",
+  "source": "examples/impulse.phy",
+  "tolerance": "F*dt = m*vf - m*vi from stated assumptions",
+  "checks": "cargo run -- prove solution.phy",
+  "hidden": "Mutated assumption set; proof must cite premises, not smuggle them.",
+  "display": "examples/impulse.phy"
+}

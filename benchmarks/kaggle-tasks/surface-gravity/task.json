@@ -1,0 +1,10 @@
+{
+  "slug": "surface-gravity",
+  "family": "model",
+  "field": "astrophysics",
+  "source": "examples/gravity.phy",
+  "tolerance": "acceleration = 9.819973426224687 m/s^2 within 1e-9",
+  "checks": "cargo run -- emit solution.phy; acceleration prints reference value",
+  "hidden": "Mutated G/mass/radius; hardcoded-output rejection.",
+  "display": "examples/gravity.phy"
+}

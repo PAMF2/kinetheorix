@@ -1,0 +1,10 @@
+{
+  "slug": "coupled-masses",
+  "family": "prove",
+  "field": "mechanics",
+  "source": "examples/coupled_energy.phy",
+  "tolerance": "Lagrangian conservation obligation discharges in Lean",
+  "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+  "hidden": "Mutated coupling; asymmetric stiffness must fail derive.",
+  "display": "examples/coupled_energy.phy"
+}

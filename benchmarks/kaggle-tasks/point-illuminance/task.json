@@ -1,0 +1,10 @@
+{
+  "slug": "point-illuminance",
+  "family": "model",
+  "field": "photometry",
+  "source": "examples/light.phy",
+  "tolerance": "illuminance = 25 lx exact",
+  "checks": "cargo run -- emit solution.phy; illuminance prints 25 m^-2 cd",
+  "hidden": "Mutated intensity/distance; hardcoded-output rejection.",
+  "display": "examples/light.phy"
+}

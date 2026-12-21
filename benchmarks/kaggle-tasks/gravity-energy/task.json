@@ -1,0 +1,10 @@
+{
+  "slug": "gravity-energy",
+  "family": "prove",
+  "field": "mechanics",
+  "source": "examples/gravity_energy.phy",
+  "tolerance": "E(a) = E(b) for any two real times; Lean ring + is_const_of_deriv_eq_zero",
+  "checks": "cargo run -- prove solution.phy",
+  "hidden": "Doubled kinetic term must fail with expected diagnostic.",
+  "display": "examples/gravity_energy.phy"
+}

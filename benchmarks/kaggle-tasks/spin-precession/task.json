@@ -1,0 +1,10 @@
+{
+  "slug": "spin-precession",
+  "family": "prove",
+  "field": "electromagnetism",
+  "source": "examples/precession.phy",
+  "tolerance": "|spin|^2 conserved; Lean discharges dot-product obligation",
+  "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+  "hidden": "Mutated omega axis; non-conservative variant must fail.",
+  "display": "examples/precession.phy"
+}

@@ -1,0 +1,16 @@
+{
+  "slug": "broken-rotation",
+  "family": "break",
+  "field": "classical mechanics",
+  "source": "benchmarks/broken_rotation.phy",
+  "tolerance": "symbolic symmetry check must FAIL on anisotropic stiffness",
+  "checks": "cargo run -- derive solution.phy fails",
+  "hidden": "Agent must localize the y-stiffness factor 2 as symmetry breaker.",
+  "probes": [
+    [
+      "derive",
+      "fail"
+    ]
+  ],
+  "display": "benchmarks/broken_rotation.phy"
+}

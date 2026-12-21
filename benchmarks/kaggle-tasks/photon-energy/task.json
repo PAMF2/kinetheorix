@@ -1,0 +1,10 @@
+{
+  "slug": "photon-energy",
+  "family": "model",
+  "field": "quantum physics",
+  "source": "examples/photon.phy",
+  "tolerance": "energy = 3.313035075e-19 J within 1e-27",
+  "checks": "cargo run -- emit solution.phy; energy prints 3.313035075e-19 kg m^2 s^-2",
+  "hidden": "Mutated frequency; hardcoded-output rejection.",
+  "display": "examples/photon.phy"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "spring-energy",
+  "family": "prove",
+  "field": "mechanics",
+  "source": "examples/spring.phy",
+  "tolerance": "same as oscillator-energy; Lean allows only propext, Classical.choice, Quot.sound",
+  "checks": "cargo run -- simulate solution.phy scenarios/spring.txt; cargo run -- prove solution.phy",
+  "hidden": "Mutated mass/omega; missing 1/2 factor must fail proof.",
+  "display": "examples/spring.phy"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "rotation-noether",
+  "family": "prove",
+  "field": "classical mechanics",
+  "source": "examples/noether_rotation.phy",
+  "tolerance": "derives mass*(x*vy - y*vx); Lean checks value equal at any two times",
+  "checks": "cargo run -- derive solution.phy; cargo run -- prove solution.phy",
+  "hidden": "Unequal-stiffness variant must fail symbolic symmetry check.",
+  "display": "examples/noether_rotation.phy"
+}

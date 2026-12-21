@@ -1,0 +1,10 @@
+{
+  "slug": "hydrostatic-pressure",
+  "family": "model",
+  "field": "fluid mechanics",
+  "source": "examples/fluid.phy",
+  "tolerance": "pressure = 98100 Pa exact",
+  "checks": "cargo run -- emit solution.phy; pressure prints 98100 kg m^-1 s^-2",
+  "hidden": "Mutated density/depth; hardcoded-output rejection.",
+  "display": "examples/fluid.phy"
+}

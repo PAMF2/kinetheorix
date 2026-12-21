@@ -1,0 +1,10 @@
+{
+  "slug": "ideal-gas",
+  "family": "model",
+  "field": "thermodynamics",
+  "source": "examples/gas.phy",
+  "tolerance": "pressure = 249420 Pa exact",
+  "checks": "cargo run -- emit solution.phy; pressure prints 249420 kg m^-1 s^-2",
+  "hidden": "Mutated amount/temperature/volume; hardcoded-output rejection.",
+  "display": "examples/gas.phy"
+}

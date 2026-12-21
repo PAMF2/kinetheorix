@@ -1,0 +1,10 @@
+{
+  "slug": "ballistic-drag",
+  "family": "model",
+  "field": "mechanics",
+  "source": "examples/projectile.phy",
+  "tolerance": "vacuum vs air trajectories diverge; vacuum apogee within 1e-6 m of analytic",
+  "checks": "cargo run -- simulate solution.phy scenarios/vacuum.txt; cargo run -- simulate solution.phy scenarios/air.txt",
+  "hidden": "Hidden drag coefficients and launch speeds; observe column checked.",
+  "display": "examples/projectile.phy"
+}

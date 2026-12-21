@@ -1,0 +1,10 @@
+{
+  "slug": "resistive-load",
+  "family": "model",
+  "field": "dc circuits",
+  "source": "examples/circuits.phy",
+  "tolerance": "power = 48 W exact",
+  "checks": "cargo run -- emit solution.phy; power prints 48 kg m^2 s^-3",
+  "hidden": "Mutated voltage/resistance; hardcoded-output rejection.",
+  "display": "examples/circuits.phy"
+}

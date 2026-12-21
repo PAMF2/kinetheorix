@@ -1,0 +1,10 @@
+{
+  "slug": "work-energy",
+  "family": "prove",
+  "field": "mechanics",
+  "source": "examples/mechanics.phy",
+  "tolerance": "difference-of-squares lemma reused via use; final work-energy step by linarith",
+  "checks": "cargo run -- prove solution.phy",
+  "hidden": "Dropped lemma premise must leave an undischarged obligation.",
+  "display": "examples/mechanics.phy"
+}

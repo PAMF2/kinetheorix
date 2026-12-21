@@ -1,0 +1,10 @@
+{
+  "slug": "sound-wavelength",
+  "family": "model",
+  "field": "acoustics",
+  "source": "examples/waves.phy",
+  "tolerance": "wavelength = 0.686 m exact",
+  "checks": "cargo run -- emit solution.phy; wavelength prints 0.686 m",
+  "hidden": "Mutated speed/frequency; hardcoded-output rejection.",
+  "display": "examples/waves.phy"
+}

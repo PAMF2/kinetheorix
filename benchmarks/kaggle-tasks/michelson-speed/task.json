@@ -1,0 +1,10 @@
+{
+  "slug": "michelson-speed",
+  "family": "measure",
+  "field": "optics",
+  "source": "examples/michelson.phy",
+  "tolerance": "mean and sample SD agree with Python within 1e-5 m/s over 100 rows",
+  "checks": "cargo run -- experiment solution.phy data/morley.csv",
+  "hidden": "Holdout resampled rows; km/s-minus-299000 encoding must be decoded from file.",
+  "display": "examples/michelson.phy"
+}
